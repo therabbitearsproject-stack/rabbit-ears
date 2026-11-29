@@ -2188,44 +2188,53 @@ function currentRoom() {
 }
 function roomChanged() { try { window.reSetRoom?.(currentRoom()); } catch {} }
 const people = (n, verb) => n === 1 ? `1 ${verb}` : `${n} ${verb}`;
+const AUDIENCE_COUNT_THRESHOLD = 20;
+const showAudience = n => Number.isFinite(n) && n > AUDIENCE_COUNT_THRESHOLD;
+function audienceText(element, n, text) {
+  element.hidden = !showAudience(n);
+  element.textContent = showAudience(n) ? text : "";
+}
 function paintCounts() {
   rows.forEach(r => {
     let v = r.el.querySelector(".vw");
-    const n = counts[tvRoom(r.ch)] || 0;
+    const n = counts[tvRoom(r.ch)] || 0, visible = showAudience(n);
     if (!v) v = Object.assign(document.createElement("span"), { className: "vw" });
     const number = r.el.querySelector(".n");
     if (v.parentElement !== number) number.append(v);
-    v.dataset.count = n;
+    v.hidden = !visible;
+    v.dataset.count = visible ? n : 0;
     v.textContent = "";
-    if (n) {
+    if (visible) {
       v.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span aria-hidden="true"></span>';
       v.lastElementChild.textContent = n;
     }
-    v.setAttribute("aria-label", n ? `${n} watching` : "");
-    v.title = n ? `${n} watching` : "";
+    v.setAttribute("aria-label", visible ? `${n} watching` : "");
+    v.title = visible ? `${n} watching` : "";
   });
-  const here = counts[currentRoom()] || 0;
-  $("viewers").textContent = mode === "tv" && here ? (here === 1 ? "👁 Just you watching right now" : `👁 ${here} people watching right now`) : "";
+  const here = mode === "tv" ? counts[currentRoom()] || 0 : 0;
+  audienceText($("viewers"), here, `👁 ${here} people watching right now`);
   document.querySelectorAll(".station[data-id]").forEach(b => {
     const n = counts["radio-" + b.dataset.id.toLowerCase()] || 0;
-    b.querySelector(".vw").textContent = n ? "🎧 " + people(n, "listening") : "";
+    audienceText(b.querySelector(".vw"), n, "🎧 " + people(n, "listening"));
   });
   const rn = audio.dataset.id && !audio.paused ? counts["radio-" + audio.dataset.id.toLowerCase()] || 0 : 0;
-  $("rListeners").textContent = rn ? (rn === 1 ? "🎧 Just you listening" : `🎧 ${rn} people listening`) : "";
-  document.querySelectorAll(".gcard[data-id]").forEach(b => { const n = counts[gameRoom(b.dataset.id)] || 0; b.querySelector(".vw").textContent = n ? "🎮 " + people(n, "playing") : ""; });
+  audienceText($("rListeners"), rn, `🎧 ${rn} people listening`);
+  document.querySelectorAll(".gcard[data-id]").forEach(b => {
+    const n = counts[gameRoom(b.dataset.id)] || 0;
+    audienceText(b.querySelector(".vw"), n, "🎮 " + people(n, "playing"));
+  });
   const gn = mode === "games" && gCur ? counts[gameRoom(gCur)] || 0 : 0;
-  $("gPlayers").textContent = gn ? (gn === 1 ? "🎮 Just you playing" : `🎮 ${gn} people playing`) : "";
-  // Everyone with the site open (the "online" room), split by what they're doing right now.
+  audienceText($("gPlayers"), gn, `🎮 ${gn} people playing`);
+  // Keep collecting real presence; the threshold applies only to its presentation.
   const sum = p => Object.keys(counts).filter(k => k.startsWith(p)).reduce((a, k) => a + counts[k], 0);
   const tvN = sum("tv-"), radioN = sum("radio-"), gameN = sum("game-");
-  // Never fewer than the people watching, listening or playing (pages opened before this count existed only report their room).
-  const on = Math.max(counts.online || 0, tvN + radioN + gameN);
-  const mix = [[tvN, "watching"], [radioN, "listening"], [gameN, "playing"]].filter(([n]) => n).map(([n, v]) => `${n} ${v}`).join(" · ");
-  $("online").hidden = !on;
-  $("onN").textContent = on === 1 ? "1 on now" : `${on.toLocaleString()} on now`;
-  $("onMix").textContent = mix && "· " + mix;
-  $("online").title = on ? `${on} ${on === 1 ? "person has" : "people have"} Rabbit-Ears.stream open right now` + (mix ? ` (${mix})` : "") : "";
-  $("onFoot").textContent = on ? `🟢 ${on === 1 ? "1 person" : on.toLocaleString() + " people"} on right now` : "";
+  const on = Math.max(counts.online || 0, tvN + radioN + gameN), visible = showAudience(on);
+  const mix = [[tvN, "watching"], [radioN, "listening"], [gameN, "playing"]].filter(([n]) => showAudience(n)).map(([n, v]) => `${n} ${v}`).join(" · ");
+  $("online").hidden = !visible;
+  $("onN").textContent = visible ? `${on.toLocaleString()} on now` : "";
+  $("onMix").textContent = visible && mix ? "· " + mix : "";
+  $("online").title = visible ? `${on} people have Rabbit-Ears.stream open right now` + (mix ? ` (${mix})` : "") : "";
+  audienceText($("onFoot"), on, `🟢 ${on.toLocaleString()} people on right now`);
 }
 window.reCounts = c => { counts = c || {}; paintCounts(); };
 window.reCurrentRoom = currentRoom;
