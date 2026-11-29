@@ -6,5 +6,22 @@
 .rabbit-embedded .hint { font-size:11px;margin:5px 0; }
 .rabbit-embedded button { touch-action:manipulation; }
 .rabbit-embedded canvas { touch-action:none; }
+.rabbit-embedded { --shell-bg:var(--rabbit-bg);--shell-fg:var(--rabbit-fg);--shell-accent:var(--rabbit-accent); }
+.rabbit-embedded body[data-wg-home] { font-family:var(--rabbit-font,system-ui)!important; }
+.rabbit-embedded body[data-wg-home] :is(.wrap,.panel,.overlay) { background:var(--rabbit-panel,#233140)!important;color:var(--rabbit-fg,#f5eacb)!important;border-color:var(--rabbit-line,#53647c)!important;border-radius:var(--rabbit-radius,8px)!important; }
+.rabbit-embedded :is(button:not(.pad,.cell,.tile,.card,.tube,.square,.peg,.hole,.ship-cell),.game-button,.text-button) { font-family:var(--rabbit-font,system-ui)!important;color:var(--rabbit-button-fg,#f5eacb)!important;background-color:var(--rabbit-button-bg,#233140)!important;background-image:var(--rabbit-button-image,none)!important;border:1px solid var(--rabbit-button-border,#53647c)!important;border-radius:var(--rabbit-radius,4px)!important;box-shadow:var(--rabbit-shadow,none)!important;min-height:36px; }
+.rabbit-embedded :is(button:not(.pad,.cell,.tile,.card,.tube,.square,.peg,.hole,.ship-cell),.game-button):active { transform:translateY(1px);filter:brightness(.9); }
+.rabbit-embedded :is(button:not(.pad,.cell,.tile,.card,.tube,.square,.peg,.hole,.ship-cell),.game-button):focus-visible { outline:2px solid var(--rabbit-accent);outline-offset:3px; }
+.rabbit-embedded :is(button:not(.pad,.cell,.tile,.card,.tube,.square,.peg,.hole,.ship-cell),.game-button):disabled { opacity:.45; }
+.rabbit-embedded body[data-wg-home] :is(h1,h2,h3,.big,.counter,.stat,.counter span,.stat span,.counter small,.stat small,.hint,.overlay p,.label,.title) { color:var(--rabbit-fg,#f5eacb)!important; }
+.rabbit-embedded body[data-wg-home] :is(.counter,.stat,.topbar,.hud) { border-color:var(--rabbit-line)!important;background-color:color-mix(in srgb,var(--rabbit-bg) 75%,var(--rabbit-panel))!important; }
+.rabbit-embedded :is(select,input) { font:inherit;background:var(--rabbit-panel);color:var(--rabbit-fg);border:1px solid var(--rabbit-line); }
+.rabbit-embedded .game-toolbar { padding:4px;background:var(--rabbit-panel);border:1px solid var(--rabbit-line);border-radius:var(--rabbit-radius); }
+.rabbit-embedded .game-button { opacity:1;backdrop-filter:none; }
+.rabbit-embedded[data-rabbit-skin=pixel] :is(button:not(.pad,.cell,.tile,.card,.tube,.square,.peg,.hole,.ship-cell),.overlay,.panel,.wrap) { border-radius:0!important; }
+.rabbit-embedded[data-rabbit-skin=gutter] :is(button:not(.pad,.cell,.tile,.card,.tube,.square,.peg,.hole,.ship-cell),.panel,.wrap) { border-radius:1px!important; }
+.rabbit-embedded[data-rabbit-skin=metal] :is(button:not(.pad,.cell,.tile,.card,.tube,.square,.peg,.hole,.ship-cell),.panel,.wrap) { border-radius:3px!important; }
 /* The embedded view has no standalone footer, so the 2048 board can use that space. */
 .rabbit-embedded[data-title-key="g2048.docTitle"] #board { --cs:min(92px,calc((100vw - 78px)/4),calc((100dvh - 200px)/4));width:max-content;margin-inline:auto; }
+.rabbit-embedded button:is(.active,.selected,.on,.sel,[aria-pressed=true]):not(.pad,.cell,.tile,.card,.tube,.square,.peg,.hole,.ship-cell) {outline:2px solid var(--rabbit-accent);outline-offset:1px;}
+.rabbit-embedded :is(.rotate-hint,.toast,.game-loading-hint) {background:var(--rabbit-panel)!important;color:var(--rabbit-fg)!important;border-color:var(--rabbit-line)!important;border-radius:var(--rabbit-radius)!important;font-family:var(--rabbit-font,system-ui)!important;} .rabbit-embedded .toast strong {color:var(--rabbit-accent)!important;}

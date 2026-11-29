@@ -17,14 +17,15 @@
   }
   function theme() {
     if (!frame?.isConnected) return;
-    const s = getComputedStyle(document.body);
-    frame.contentWindow?.postMessage({ type: 're:arcade-theme', background: s.getPropertyValue('--bg').trim() || '#17232d', foreground: s.getPropertyValue('--ink').trim() || '#f5eacb', accent: s.getPropertyValue('--accent').trim() || '#31c7bb', language: document.documentElement.lang || 'en' }, location.origin);
+    const s = getComputedStyle(document.body), b = getComputedStyle(document.getElementById('gRandom'));
+    const value = (key, fallback) => s.getPropertyValue(key).trim() || fallback;
+    frame.contentWindow?.postMessage({ type: 're:arcade-theme', skin: document.body.dataset.skin || 'pixel', background: value('--bg','#17232d'), panel: value('--panel','#233140'), foreground: value('--ink','#f5eacb'), muted: value('--dim','#bbc9d8'), accent: value('--amber','#31c7bb'), line: value('--line','#53647c'), font: b.fontFamily, buttonColor: b.color, buttonBackground: b.backgroundColor, buttonImage: b.backgroundImage, buttonBorder: b.borderColor, buttonRadius: b.borderRadius, buttonShadow: b.boxShadow, language: document.documentElement.lang || 'en' }, location.origin);
   }
   function createPlayer(game) {
     frame = document.createElement('iframe');
     frame.className = 'touch-arcade-frame';
     frame.title = game.title + ' — touch controls';
-    frame.src = game.url;
+    frame.src = game.url + '?re-ui=2';
     frame.allow = 'fullscreen; autoplay; gamepad';
     frame.allowFullscreen = true;
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock');

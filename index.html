@@ -331,7 +331,7 @@ select:focus-visible, textarea:focus-visible { outline: 2px solid var(--amber); 
 <link rel="stylesheet" href="assets/vcr-hardware.css?v=app-languages-1">
 <link rel="stylesheet" href="assets/vcr-materials.css?v=fullscreen-4">
 <link rel="stylesheet" href="assets/touch-arcade/host.css?v=1">
-<script src="assets/touch-arcade/host.js?v=1"></script>
+<script src="assets/touch-arcade/host.js?v=2"></script>
 <script src="assets/language-preference.js?v=1"></script>
 </head>
 <body data-skin="pixel" data-tv-page="guide">
@@ -2017,7 +2017,7 @@ async function gameInfo(id) {
   const f = mainSwf(d.files || [], id), file = f?.name;
   return file ? { id, file, mb: Math.round((+f.size || 0) / 1e5) / 10, title: cleanTitle([].concat(d.metadata?.title || gTitles[id] || id)[0]), year: String([].concat(d.metadata?.year || d.metadata?.date || "")[0]).slice(0, 4) } : null;
 }
-const gameOfDay = () => { const c = gamesData?.shelves?.find(s => s.name === (gTouchDevice ? "Touch Arcade" : "Classics"))?.ids || []; return c.length ? c[hash(new Date().toISOString().slice(0, 10)) % c.length] : null; };
+const gameOfDay = () => { const c = gTouchDevice ? TouchArcade.games().map(g => g.id) : gamesData?.shelves?.find(s => s.name === "Classics")?.ids || []; return c.length ? c[hash(new Date().toISOString().slice(0, 10)) % c.length] : null; };
 const thumbUrl = id => TouchArcade.game(id)?.thumbnail || "https://archive.org/services/img/" + encodeURIComponent(id);
 function gameTitleOf(id) { if (TouchArcade.game(id)) return TouchArcade.game(id).title; const g = gamesData?.games?.[id]; return cleanTitle(g ? g[1] : gTitles[id] || id); }
 
