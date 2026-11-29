@@ -330,6 +330,8 @@ select:focus-visible, textarea:focus-visible { outline: 2px solid var(--amber); 
 <link rel="stylesheet" href="assets/vcr-controls.css?v=fullscreen-4">
 <link rel="stylesheet" href="assets/vcr-hardware.css?v=app-languages-1">
 <link rel="stylesheet" href="assets/vcr-materials.css?v=fullscreen-4">
+<link rel="stylesheet" href="assets/touch-arcade/host.css?v=1">
+<script src="assets/touch-arcade/host.js?v=1"></script>
 <script src="assets/language-preference.js?v=1"></script>
 </head>
 <body data-skin="pixel" data-tv-page="guide">
@@ -413,11 +415,11 @@ select:focus-visible, textarea:focus-visible { outline: 2px solid var(--amber); 
         <div class="genres" id="gStyles" role="group" aria-label="Filter by game style"></div>
       </div>
       <form class="rsearch gsearch" id="gSearch">
-        <input id="gQuery" type="search" placeholder="Search 6,000+ Flash games, e.g. Bloons, Fancy Pants" aria-label="Search games">
+        <input id="gQuery" type="search" placeholder="Search games on this shelf" aria-label="Search games">
         <button class="btn" type="submit">Search</button>
       </form>
       <div class="ggrid" id="gGrid"></div>
-      <p class="hint">Classic Flash games from the Internet Archive's collection, played with the <a href="https://ruffle.rs" target="_blank" rel="noopener">Ruffle</a> emulator. Click the game first, then use the keyboard. Some later games don't fully work yet; ⚑ Report them and they'll be taken off the shelves.</p>
+      <p class="hint">Touch Arcade: phone-friendly games from GH Arcade and Web Games. <a href="/assets/touch-arcade/credits.html">Sources and licenses</a>. The classic Flash shelves come from the Internet Archive and use <a href="https://ruffle.rs" target="_blank" rel="noopener">Ruffle</a>; most need a keyboard.</p>
     </section>
   </div>
 
@@ -1970,17 +1972,23 @@ async function renderNow() {
   // Refresh every minute while the page is open.
   nowTimer = setTimeout(() => { if (mode === "now") renderNow(); }, 60000);
 }
-// ---------- Games (#games): classic Flash games from the Internet Archive, played with Ruffle ----------
+// ---------- Games (#games): Touch Arcade plus classic Flash games from the Internet Archive ----------
 // games.json (built nightly by scripts/build-games.mjs) holds the shelves and each game's file.
 // Files load through archive.org/cors/, the Archive's download address other sites may read.
-// Ruffle (the Flash emulator) is only downloaded the first time someone opens the Games tab.
+// Ruffle (the Flash emulator) is only downloaded for a Flash shelf or game.
 const GAME_BASE = "collection:softwarelibrary_flash_games";
 const GAME_BAD = `(nude OR nudity OR naked OR sex OR sexy OR porn OR hentai OR erotic OR nsfw OR strip OR stripper OR boobs OR breast OR bikini OR lingerie OR fetish OR adult OR "18+" OR xxx OR gore OR mutilate OR torture OR suicide OR shooting OR hitler OR nazi OR virus OR idiot OR screamer OR "scary maze" OR jumpscare OR rape OR drug OR drugs OR weed OR cocaine OR dating OR kissing OR "kiss" OR "hot girl" OR whack OR shit OR fuck OR flirt OR flirting OR sperm OR "saw game" OR blood OR bloody OR massacre OR "road of the dead" OR babe OR babes OR beer OR drunk OR "pico's school" OR "happy wheels" OR madness)`;
-let gamesData = null, gPlayer = null, gCur = null, gShelf = store.get("re_gshelf", "Classics"), gSearchResults = null, gStyle = store.get("re_gstyle", "");
+const gTouchDevice = TouchArcade.isTouchDevice();
+const gShelfKey = gTouchDevice ? "re_touch_gshelf" : "re_gshelf";
+const gStyleKey = gTouchDevice ? "re_touch_gstyle" : "re_gstyle";
+let gamesData = null, gPlayer = null, gCur = null, gShelf = store.get(gShelfKey, gTouchDevice ? "Touch Arcade" : "Classics"), gSearchResults = null, gStyle = store.get(gStyleKey, "");
 let gFavs = store.get("re_gfavs", []), gRecent = store.get("re_grecent", []);
 const gameRoom = id => "game-" + hash(id).toString(36);
 async function loadGames() {
-  if (!gamesData) { try { gamesData = await (await fetch("games.json")).json(); } catch { gamesData = { shelves: [], games: {} }; } }
+  if (!gamesData) {
+    const [flash] = await Promise.all([fetch("games.json").then(r => r.json()).catch(() => ({ shelves: [], games: {} })), TouchArcade.load()]);
+    gamesData = { ...flash, shelves: [{ name: "Touch Arcade", icon: "👆", ids: TouchArcade.games().map(g => g.id) }, ...(flash.shelves || [])] };
+  }
   return gamesData;
 }
 let rufflePromise;
@@ -2001,17 +2009,21 @@ function mainSwf(files, id) {
 }
 const gTitles = {}; // titles from search results, for games not on a shelf
 async function gameInfo(id) {
+  const touch = TouchArcade.game(id);
+  if (touch) return { ...touch, touch: true };
   const g = gamesData?.games?.[id];
   if (g) return { id, file: g[0], title: cleanTitle(g[1]), year: g[2], mb: g[3] || 0 };
   const d = await (await fetch("https://archive.org/metadata/" + encodeURIComponent(id))).json();
   const f = mainSwf(d.files || [], id), file = f?.name;
   return file ? { id, file, mb: Math.round((+f.size || 0) / 1e5) / 10, title: cleanTitle([].concat(d.metadata?.title || gTitles[id] || id)[0]), year: String([].concat(d.metadata?.year || d.metadata?.date || "")[0]).slice(0, 4) } : null;
 }
-const gameOfDay = () => { const c = gamesData?.shelves?.find(s => s.name === "Classics")?.ids || []; return c.length ? c[hash(new Date().toISOString().slice(0, 10)) % c.length] : null; };
-const thumbUrl = id => "https://archive.org/services/img/" + encodeURIComponent(id);
-function gameTitleOf(id) { const g = gamesData?.games?.[id]; return cleanTitle(g ? g[1] : gTitles[id] || id); }
+const gameOfDay = () => { const c = gamesData?.shelves?.find(s => s.name === (gTouchDevice ? "Touch Arcade" : "Classics"))?.ids || []; return c.length ? c[hash(new Date().toISOString().slice(0, 10)) % c.length] : null; };
+const thumbUrl = id => TouchArcade.game(id)?.thumbnail || "https://archive.org/services/img/" + encodeURIComponent(id);
+function gameTitleOf(id) { if (TouchArcade.game(id)) return TouchArcade.game(id).title; const g = gamesData?.games?.[id]; return cleanTitle(g ? g[1] : gTitles[id] || id); }
 
 function stopGame() {
+  TouchArcade.exitFullscreen();
+  $("gScreen").classList.remove("touch-game");
   if (gPlayer) { try { gPlayer.remove(); } catch {} gPlayer = null; }
   gCur = null; $("gIdle").hidden = false;
   ["gFav", "gStop", "gFull"].forEach(b => $(b).disabled = true);
@@ -2020,7 +2032,7 @@ function stopGame() {
 function paintGameIdle() {
   const id = gameOfDay();
   $("gKicker").textContent = "Game of the Day"; $("gActs").hidden = true; $("gReportBox").hidden = true; $("gReportDone").hidden = true;
-  $("gPlayers").textContent = ""; $("gMeta").textContent = id ? "A different classic every day, the same one for everyone." : "";
+  $("gPlayers").textContent = ""; $("gMeta").textContent = id ? (TouchArcade.game(id) ? "A touch-friendly game every day. Tap to play — no keyboard needed." : "A different classic every day, the same one for everyone.") : "";
   $("gTitle").textContent = id ? gameTitleOf(id) : "—";
   $("gIdleTitle").textContent = id ? gameTitleOf(id) : "No games loaded";
   if (id) $("gIdleImg").src = thumbUrl(id); else $("gIdleImg").removeAttribute("src");
@@ -2034,6 +2046,19 @@ async function playGame(id) {
   history.replaceState(null, "", "#play=" + encodeURIComponent(id));
   roomChanged(); paintCounts(); markGameCard();
   try {
+    const touch = TouchArcade.game(id);
+    $("gScreen").classList.toggle("touch-game", !!touch);
+    $("gLink").textContent = touch ? "Game source and credits" : "View on the Internet Archive";
+    if (touch) {
+      if (gPlayer) gPlayer.remove();
+      gPlayer = TouchArcade.createPlayer(touch);
+      $("gScreen").append(gPlayer); $("gIdle").hidden = true;
+      $("gMeta").textContent = touch.controls + " · " + touch.source;
+      $("gLink").href = "/assets/touch-arcade/credits.html"; $("gActs").hidden = false;
+      ["gFav", "gStop", "gFull"].forEach(b => $(b).disabled = false); paintFav();
+      gRecent = [id, ...gRecent.filter(x => x !== id)].slice(0, 30); store.set("re_grecent", gRecent);
+      return;
+    }
     const [ruffle, info] = await Promise.all([loadRuffle(), gameInfo(id)]);
     if (my !== gCur) return;
     if (!info) { $("gMeta").textContent = "This one has no Flash file to play. Try another game."; return; }
@@ -2073,7 +2098,7 @@ function renderGameShelves() {
   for (const s of shelves) {
     const c = Object.assign(document.createElement("button"), { type: "button", className: "chip", textContent: `${s.icon} ${s.name}` });
     c.setAttribute("aria-pressed", String(!gSearchResults && gShelf === s.name));
-    c.onclick = () => { gSearchResults = null; $("gQuery").value = ""; gShelf = s.name; store.set("re_gshelf", gShelf); renderGameShelves(); };
+    c.onclick = () => { gSearchResults = null; $("gQuery").value = ""; gShelf = s.name; store.set(gShelfKey, gShelf); renderGameShelves(); };
     $("gShelves").append(c);
   }
   const shelfIds = gSearchResults || shelves.find(s => s.name === gShelf)?.ids || shelves[2]?.ids || [];
@@ -2088,7 +2113,7 @@ function renderGameShelves() {
       const c = Object.assign(document.createElement("button"), { type: "button", className: "chip sm" });
       c.append(label); if (count !== undefined) c.append(Object.assign(document.createElement("small"), { textContent: count }));
       c.setAttribute("aria-pressed", String(gStyle === key));
-      c.onclick = () => { gStyle = gStyle === key && key ? "" : key; store.set("re_gstyle", gStyle); renderGameShelves(); };
+      c.onclick = () => { gStyle = gStyle === key && key ? "" : key; store.set(gStyleKey, gStyle); renderGameShelves(); };
       return c;
     };
     $("gStyles").replaceChildren(chip("", "All styles"), ...styles.filter(s => n[s.key] || s.key === gStyle).map(s => chip(s.key, `${s.icon} ${s.name}`, n[s.key])));
@@ -2103,7 +2128,7 @@ function renderGameShelves() {
   markGameCard(); paintCounts();
 }
 // The games the grid shows right now: the search results, or the open shelf narrowed by the style filter.
-function gameStyles(id) { return gamesData?.games?.[id]?.[4] || []; }
+function gameStyles(id) { return TouchArcade.game(id)?.styles || gamesData?.games?.[id]?.[4] || []; }
 function gVisibleIds() {
   if (gSearchResults) return gSearchResults;
   const shelves = [{ name: "Favorites", ids: gFavs }, { name: "Recent", ids: gRecent }, ...(gamesData?.shelves || [])];
@@ -2114,6 +2139,10 @@ $("gSearch").onsubmit = async e => {
   e.preventDefault();
   const q = $("gQuery").value.trim().replace(/[()":]/g, " ").trim();
   if (!q) { gSearchResults = null; renderGameShelves(); return; }
+  if (gShelf === "Touch Arcade") {
+    gSearchResults = TouchArcade.games().filter(g => (g.title + " " + g.styles.join(" ")).toLowerCase().includes(q.toLowerCase())).map(g => g.id);
+    renderGameShelves(); return;
+  }
   $("gCount").textContent = "Searching…";
   try {
     const terms = q.split(/\s+/).map(w => `title:${w}*`).join(" AND ");
@@ -2127,7 +2156,7 @@ $("gSearch").onsubmit = async e => {
 $("gRandom").onclick = () => { const ids = gVisibleIds(); if (ids.length) playGame(ids[Math.floor(Math.random() * ids.length)]); };
 $("gStop").onclick = () => { stopGame(); history.replaceState(null, "", "#games"); };
 $("gFav").onclick = () => { if (!gCur) return; gFavs = gFavs.includes(gCur) ? gFavs.filter(x => x !== gCur) : [gCur, ...gFavs]; store.set("re_gfavs", gFavs); paintFav(); if (gShelf === "Favorites" && !gSearchResults) renderGameShelves(); };
-$("gFull").onclick = () => { const s = $("gScreen"); (s.requestFullscreen || s.webkitRequestFullscreen)?.call(s)?.catch?.(() => {}); };
+$("gFull").onclick = () => TouchArcade.toggleFullscreen();
 $("gShare").onclick = async () => {
   if (!gCur) return;
   const url = location.origin + location.pathname + "#play=" + encodeURIComponent(gCur), text = `🎮 ${$("gTitle").textContent} on Rabbit-Ears.stream`;
@@ -2146,11 +2175,12 @@ $("gReportBox").onclick = e => {
 };
 let gamesReady = false;
 async function initGames() {
-  $("gTouch").hidden = !matchMedia("(pointer: coarse)").matches;
+  $("gTouch").hidden = !gTouchDevice;
+  $("gTouch").textContent = "Touch Arcade games work with taps, swipes and drags. The Flash shelves are best on a computer.";
   if (!gamesReady) { gamesReady = true; await loadGames(); renderGameShelves(); if (!gCur) paintGameIdle(); }
   const want = decodeURIComponent(location.hash.match(/^#play=(.+)$/)?.[1] || "");
   if (want && want !== gCur) playGame(want);
-  loadRuffle().catch(() => {}); // start fetching the emulator in the background
+  if (gShelf !== "Touch Arcade") loadRuffle().catch(() => {}); // touch games need no Flash emulator
 }
 
 function setMode(m) {
