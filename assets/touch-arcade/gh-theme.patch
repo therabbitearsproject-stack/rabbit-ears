@@ -1,7 +1,16 @@
 diff --git a/shared/menu.ts b/shared/menu.ts
-index 1a51152..693773a 100644
+index 1a51152..2cd7f84 100644
 --- a/shared/menu.ts
 +++ b/shared/menu.ts
+@@ -64,7 +64,7 @@ export class OptionMenu {
+       t.on('pointerdown', () => this.choose(i));
+       return t;
+     });
+-    this.marker = neonText(scene, 0, 0, '>', size, NEON.yellow).setDepth(opts.depth ?? 0);
++    this.marker = neonText(scene, 0, 0, '>', size, NEON.yellow).setDepth(opts.depth ?? 0).setData('rabbitUI','menu');
+     this.paint();
+     this.setEnabled(this.enabled);
+ 
 @@ -128,7 +128,7 @@ export class OptionMenu {
    }
  
@@ -12,18 +21,29 @@ index 1a51152..693773a 100644
      this.marker.setPosition(t.x - t.width / 2 - 24, t.y);
    }
 diff --git a/shared/pause.ts b/shared/pause.ts
-index ad05ede..7ffd2bd 100644
+index ad05ede..49b64d4 100644
 --- a/shared/pause.ts
 +++ b/shared/pause.ts
-@@ -75,7 +75,7 @@ export class PauseController {
+@@ -75,8 +75,8 @@ export class PauseController {
      const restartData = restartDataFor(scene);
  
      // Dark enough that in-game banners behind it never compete with the menu text.
 -    const dim = scene.add.rectangle(0, 0, width, height, NEON.bg, 0.9).setOrigin(0);
+-    this.title = neonText(scene, width / 2, height / 2 - 150, 'PAUSED', 36, NEON.yellow);
 +    const dim = scene.add.rectangle(0, 0, width, height, NEON.bg, 0.9).setOrigin(0).setData('rabbitUI','panel');
-     this.title = neonText(scene, width / 2, height / 2 - 150, 'PAUSED', 36, NEON.yellow);
++    this.title = neonText(scene, width / 2, height / 2 - 150, 'PAUSED', 36, NEON.yellow).setData('rabbitUI','menu');
      const leave = (fn: () => void) => {
        // Unfreeze first so the next scene doesn't start with paused timers and tweens.
+       this.toggle(true);
+@@ -128,7 +128,7 @@ export class PauseController {
+     }
+     // Names the gamepad button the player chose for Pause, like the key beside it.
+     this.resumeHint = `${this.label('pause')} / ${padButtonLabel(padButtonFor('pause')).toUpperCase()} TO RESUME`;
+-    this.hint = neonText(scene, width / 2, height / 2 + 170, this.resumeHint, 10, NEON.white).setAlpha(0.6);
++    this.hint = neonText(scene, width / 2, height / 2 + 170, this.resumeHint, 10, NEON.white).setAlpha(0.6).setData('rabbitUI','menu');
+     this.overlay = scene.add
+       .container(0, 0, [dim, this.title, this.hint, ...this.menu.objects, ...this.settingsMenu.objects, ...(this.touchMenu?.objects ?? [])])
+       .setDepth(1000)
 diff --git a/shared/phaser-config.ts b/shared/phaser-config.ts
 index f52a60a..161f68d 100644
 --- a/shared/phaser-config.ts
@@ -44,7 +64,7 @@ index f52a60a..161f68d 100644
  
 diff --git a/shared/rabbit-theme.ts b/shared/rabbit-theme.ts
 new file mode 100644
-index 0000000..227b48c
+index 0000000..b704fc8
 --- /dev/null
 +++ b/shared/rabbit-theme.ts
 @@ -0,0 +1,48 @@
@@ -68,7 +88,7 @@ index 0000000..227b48c
 +      if(menu)scene.cameras.main.setBackgroundColor(theme.background);
 +      const visit=(object:any)=>{
 +        const role=object.getData?.('rabbitUI');
-+        if(object.type==='Text'&&(role||menu)){
++        if(object.type==='Text'&&(menu||role==='menu'||object.getData?.('rabbitAccent')!==undefined||(role&&object.depth>=900))){
 +          const fill=object.getData?.('rabbitAccent')?theme.accent:theme.foreground;
 +          if(object.style.color!==fill)object.setColor(fill);
 +          if(object.style.fontFamily!==font)object.setFontFamily(font);
@@ -78,8 +98,8 @@ index 0000000..227b48c
 +          if(object.__rabbitTheme!==signature){object.setShadow(0,0,fill,theme.skin==='pixel'?4:0,false,true);object.__rabbitTheme=signature;}
 +          tagged++;
 +        }else if(role==='control'){
-+          object.setFillStyle(color(theme.accent),object.fillAlpha);
-+          object.setStrokeStyle(object.lineWidth||2,color(theme.accent),object.strokeAlpha);
++          object.setFillStyle(color(object.radius<30?theme.accent:theme.panel),.9);
++          object.setStrokeStyle(object.lineWidth||2,color(theme.accent),1);
 +          tagged++;
 +        }else if(role==='panel'){
 +          object.setFillStyle(color(theme.panel),.98);tagged++;

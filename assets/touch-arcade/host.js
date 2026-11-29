@@ -25,7 +25,7 @@
     frame = document.createElement('iframe');
     frame.className = 'touch-arcade-frame';
     frame.title = game.title + ' — touch controls';
-    frame.src = game.url + '?re-ui=2';
+    frame.src = game.url + '?re-ui=3';
     frame.allow = 'fullscreen; autoplay; gamepad';
     frame.allowFullscreen = true;
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock');
