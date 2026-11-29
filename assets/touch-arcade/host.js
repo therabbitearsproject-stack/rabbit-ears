@@ -67,6 +67,7 @@
     if (e.data?.type === 're:arcade-ready') theme();
     if (e.data?.type === 're:arcade-fullscreen') document.getElementById('gFull')?.click();
     if (e.data?.type === 're:arcade-exit') exitFullscreen();
+    if (e.data?.type === 're:arcade-home') document.getElementById('gStop')?.click();
   });
   document.addEventListener('fullscreenchange', () => { if (full && !nativeElement()) exitFullscreen(); });
   document.addEventListener('webkitfullscreenchange', () => { if (full && !nativeElement()) exitFullscreen(); });

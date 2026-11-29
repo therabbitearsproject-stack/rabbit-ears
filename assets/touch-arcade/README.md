@@ -10,7 +10,7 @@
 2. Run `npm ci --ignore-scripts` using Node 24.
 3. Copy `upstream-build.config.ts` into that checkout as `rabbit.config.ts`.
 4. Replace `shared/pwa.ts` with `export function registerOffline(_page: 'hub' | 'game' = 'game'): void {}`. Rabbit Ears does not register a second service worker.
-5. Run `npx vite build --config rabbit.config.ts` and copy `rabbit-dist/` to this directory's `gh/`.
+5. Run `npx vite build --config rabbit.config.ts` and copy `rabbit-dist/` to this directory's `gh/`, retaining the Rabbit Ears `gh/index.html` return bridge. Upstream pause/game-over “ARCADE” actions land there and return to the host shelf.
 
 Web Games files are readable source in `web/`. At the pinned revision, copy the selected `index.html` files and `i18n.js`, remove analytics script tags and set `GC_SITE = ''` in `i18n.js`, then append links to `../../embed.css` and `../../embed.js` in each game head. Game logic is unchanged. Selection and original project attribution are recorded in the manifest.
 
