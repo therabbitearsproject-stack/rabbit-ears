@@ -8,13 +8,15 @@ import path from 'node:path';
 const require=createRequire(import.meta.url);let chromium;try{({chromium}=require(process.env.RABBIT_EARS_PLAYWRIGHT||'playwright'));}catch{}
 const root=fileURLToPath(new URL('../',import.meta.url));
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
-async function fullApp(){
+async function fullApp({mobile=false}={}){
  const server=createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!file.startsWith(root)){res.writeHead(403);res.end();return;}res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.writeHead(404);res.end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
- const browser=await chromium.launch({headless:true,...(process.env.RABBIT_EARS_BROWSER_EXE?{executablePath:process.env.RABBIT_EARS_BROWSER_EXE}:{})}),context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage();
+ const browser=await chromium.launch({headless:true,...(process.env.RABBIT_EARS_BROWSER_EXE?{executablePath:process.env.RABBIT_EARS_BROWSER_EXE}:{})}),context=await browser.newContext({viewport:mobile?{width:844,height:390}:{width:1440,height:1000},isMobile:mobile,hasTouch:mobile}),page=await context.newPage();
  await context.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.abort());
  await page.addInitScript(()=>{localStorage.setItem('re_welcomed','true');window.qaMedia={load:0,play:0};HTMLMediaElement.prototype.load=function(){qaMedia.load++;};HTMLMediaElement.prototype.play=function(){qaMedia.play++;return Promise.resolve();};});
  const url='http://127.0.0.1:'+server.address().port+'/#tv';await page.goto(url);await page.waitForFunction(()=>window.REUI&&document.getElementById('openSettings'));await page.waitForTimeout(500);
+ // Media is stubbed: prevent the real outage watchdog from retuning the fixture after 30 seconds.
+ await page.evaluate(()=>{automaticPlaybackRecovery?.stop();clearTimeout(playbackTimer);});
  return {page,context,url,async close(){await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}};
 }
 
@@ -56,5 +58,26 @@ test('native fullscreen moves and restores the original transport on browser exi
  assert.equal(await page.locator('.fullscreen-controls>.tv-transport').count(),1);
  await page.evaluate(()=>document.exitFullscreen());await page.waitForFunction(()=>!document.body.classList.contains('player-fullscreen'));
  assert.equal(await page.locator('.player-pack>.tv-transport').count(),1);assert.equal(await page.locator('#full').getAttribute('aria-label'),'Fullscreen');
+ }finally{await f.close();}
+});
+
+test('iPhone video-only API never replaces custom fullscreen controls',{skip:!chromium},async()=>{
+ const f=await fullApp({mobile:true});try{const {page}=f;
+ await page.evaluate(()=>{
+  REUI.openChannel(0);window.qaVideo=document.getElementById('vid');window.qaTransport=document.querySelector('.tv-transport');window.qaNativeVideoCalls=0;
+  document.getElementById('screen').requestFullscreen=undefined;document.getElementById('screen').webkitRequestFullscreen=undefined;
+  qaVideo.webkitEnterFullscreen=()=>{qaNativeVideoCalls++;throw new Error('Native video player must not open');};
+ });
+ const before=await page.evaluate(()=>({...qaMedia}));
+ await page.locator('#full').tap();await page.waitForFunction(()=>document.body.classList.contains('player-fullscreen'));
+ assert.equal(await page.evaluate(()=>qaNativeVideoCalls),0);
+ assert.equal(await page.evaluate(()=>qaVideo===document.getElementById('vid')&&qaTransport===document.querySelector('.fullscreen-controls>.tv-transport')),true);
+ assert.equal(await page.evaluate(()=>qaVideo.controls),false);assert.equal(await page.evaluate(()=>qaVideo.playsInline),true);
+ await page.waitForTimeout(3300);assert.equal(await page.evaluate(()=>document.body.classList.contains('controls-idle')),true);
+ await page.touchscreen.tap(100,100);await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>document.body.classList.contains('controls-idle')),false);
+ await page.locator('#mute').tap();await page.locator('#tv-volume-popup').waitFor({state:'visible'});
+ await page.locator('#tv-volume-popup .volume-mute').tap();await page.locator('#full').tap();
+ assert.equal(await page.evaluate(()=>document.body.classList.contains('player-fullscreen')),false);
+ assert.equal(await page.locator('.player-pack>.tv-transport').count(),1);assert.equal(await page.evaluate(()=>qaMedia.load),before.load);
  }finally{await f.close();}
 });

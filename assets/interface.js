@@ -210,11 +210,11 @@
     closePlayerMenus();
     if(inputMode==='pointer')document.activeElement?.blur();
     let entering;
-    // Request native fullscreen in the original user gesture, before changing layout.
+    // Fullscreen the container so our transport and captions stay with the picture.
+    // iPhone's video-only fullscreen hands control to Apple's player; use the page fallback instead.
     try{
       if(screen.requestFullscreen)entering=screen.requestFullscreen({navigationUI:'hide'});
       else if(screen.webkitRequestFullscreen)entering=screen.webkitRequestFullscreen();
-      else if(vid.webkitEnterFullscreen)entering=vid.webkitEnterFullscreen();
     }catch{/* Browsers without native fullscreen retain the in-page layout. */}
     showChannel();body.classList.add('player-fullscreen');placeTransport(true);reveal();
     try{await entering;}catch{/* Native requests can be denied; keep the usable in-page view. */}
@@ -238,6 +238,9 @@
     showChannel();$('full').focus({preventScroll:true});
   }
   $('full').onclick=()=>full?exitFull():enterFull();
+  vid.controls=false;
+  vid.playsInline=true;
+  vid.setAttribute('webkit-playsinline','');
   function syncFullscreen(){
     if(nativeElement()===screen){nativeFull=true;if(full)reveal();}
     else if(nativeFull&&full)exitFull();
