@@ -117182,6 +117182,36 @@
       "translated": false,
       "task": "transcribe",
       "translationModel": null
+    },
+    "27c852e57543c04534f35a44a56077c08c564f46f9159e65f17c8f5737605d1a": {
+      "jobId": "27c852e57543c04534f35a44a56077c08c564f46f9159e65f17c8f5737605d1a",
+      "identitySha256": "27c852e57543c04534f35a44a56077c08c564f46f9159e65f17c8f5737605d1a",
+      "archiveId": "planetes-dvd",
+      "video": "PLANETES_V2.mp4",
+      "duration": 1593.9,
+      "language": "auto",
+      "detectedLanguage": "ja",
+      "sourceUrl": "https://archive.org/download/planetes-dvd/PLANETES_V2.mp4",
+      "status": "auto-generated",
+      "file": "auto-27c852e57543c04534f35a44a56077c08c564f46f9159e65f17c8f5737605d1a.vtt",
+      "sha256": "efd463c91b8d2486b17baa2f33e99a629fa6edcd6ba465900e3c89f5477c8bcf",
+      "cues": 379,
+      "engine": "whisper.cpp Vulkan (AMD GPU)",
+      "model": "large-v3 + large-v3-turbo",
+      "generatedAt": "2026-11-29T23:59:02.420768+00:00",
+      "targetLanguage": "en",
+      "supersedesJobId": "fb4c231a1e0787f12bb4e16e98e3afc95e261208ca2bfaad1a6e1f38c58818a4",
+      "outputLanguage": "en",
+      "sourceLanguage": "ja",
+      "sourceLanguages": [
+        "ja",
+        "ko",
+        "en",
+        "zh"
+      ],
+      "translated": true,
+      "task": "translate",
+      "translationModel": "large-v3"
     }
   }
 }
