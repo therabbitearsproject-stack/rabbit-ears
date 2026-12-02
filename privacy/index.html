@@ -7,22 +7,30 @@
 <meta name="description" content="What Rabbit-Ears.stream and its TV apps collect, including optional Discord watch-party comments and reactions.">
 <link rel="icon" href="/assets/icon-32.png?v=skull-1">
 <link rel="canonical" href="https://rabbit-ears.stream/privacy/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<link rel="stylesheet" href="/assets/interface.css">
+<link rel="stylesheet" href="/assets/pixel-deck.css">
+<link rel="stylesheet" href="/assets/modular-themes.css">
 <style>
-  :root { --bg: #f4ede0; --ink: #2a2118; --soft: #6b5c48; --accent: #b4711c; --card: #fffaf1; --line: #e2d5bf; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #14100c; --ink: #f2e6cf; --soft: #c9b99a; --accent: #e8a33d; --card: #1f1912; --line: #3a2f22; } }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Georgia, "Times New Roman", serif; }
-  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
-  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 4px; }
-  h2 { font-size: 21px; margin: 32px 0 6px; color: var(--accent); }
-  .sub { color: var(--soft); margin: 0 0 24px; }
-  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
-  a { color: var(--accent); }
-  ul { padding-left: 22px; } li { margin: 4px 0; }
-  .back { display: inline-block; margin-bottom: 20px; }
+  body { margin: 0; padding: 1px clamp(12px, 3vw, 32px); color: var(--ink); font: 17px/1.7 var(--display, system-ui, sans-serif); }
+  .privacy-page { box-sizing: border-box; max-width: 840px; margin: clamp(16px, 4vw, 48px) auto; padding: clamp(20px, 4vw, 40px); background: var(--panel); border: var(--module-rule, 1px) solid var(--line); border-top: 4px solid var(--amber); border-radius: var(--module-radius, 3px); box-shadow: var(--module-shadow, 4px 4px 0 #050b14); overflow-wrap: anywhere; }
+  .privacy-page h1 { font: 600 clamp(30px, 5vw, 42px)/1.15 var(--title-font, var(--display, system-ui, sans-serif)); margin: 0 0 10px; }
+  .privacy-page h2 { font: 600 23px/1.3 var(--title-font, var(--display, system-ui, sans-serif)); margin: 32px 0 8px; color: var(--amber); scroll-margin-top: 24px; }
+  .privacy-page .sub { color: var(--dim); margin: 0 0 24px; }
+  .privacy-page .box { background: var(--bg); border: 1px solid var(--line); border-inline-start: 4px solid var(--amber); border-radius: var(--module-radius, 3px); padding: 16px 18px; }
+  .privacy-page a { color: var(--amber); text-underline-offset: 3px; }
+  .privacy-page a:focus-visible { outline: 3px solid var(--amber); outline-offset: 4px; }
+  .privacy-page ul { padding-inline-start: 22px; }
+  .privacy-page li { margin: 6px 0; }
+  .privacy-page .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 20px; }
+  @media (max-width: 480px) { .privacy-page { padding: 20px 18px; } }
 </style>
 </head>
-<body>
-<main>
+<body data-skin="pixel">
+<script src="/assets/team-page.js?v=2"></script>
+<main class="privacy-page">
   <a class="back" href="/">← Back to Rabbit-Ears.stream</a>
   <h1>Privacy</h1>
   <p class="sub">For the website and the Rabbit-Ears.stream TV apps (Roku, Android TV, Fire TV). TV app details updated December 1, 2026.</p>
@@ -66,5 +74,6 @@
   <h2>Questions</h2>
   <p>Open an issue on <a href="https://github.com/therabbitearsproject-stack/rabbit-ears/issues" rel="noopener">GitHub</a>.</p>
 <h2>Language preferences</h2><p>Automatic language uses your device preferences. If none is supported, it may use the country supplied by our hosting service. We do not request GPS or precise location access. An explicitly chosen language is saved with your other settings.</p></main>
+<script src="/assets/team-layout.js?v=2"></script>
 <script src="/assets/language-preference.js?v=1"></script><script src="/assets/ui-translations.js?v=1"></script><script src="/assets/ui-language.js?v=1"></script></body>
 </html>
