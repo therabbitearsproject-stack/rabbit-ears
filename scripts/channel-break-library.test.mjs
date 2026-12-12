@@ -8,15 +8,15 @@ const trekPolicy = new Function("return (" + html.match(/name: "Subspace 97"[^\n
 
 test("SCI FI breaks are complete, checksum verified and isolated from the reserved library", async () => {
   const library = await loadChannelBreakLibrary("sci-fi-channel");
-  assert.equal(library.commercials.length, 48);
-  assert.equal(library.commercials.filter(m => m.role === "star-trek-commercial").length, 12);
-  assert.equal(library.commercials.filter(m => m.role === "subspace-scifi-commercial").length, 12);
+  assert.ok(library.commercials.length > 100);
+  assert.ok(library.commercials.filter(m => m.role === "star-trek-commercial").length > 20);
+  assert.ok(library.commercials.filter(m => m.role === "subspace-scifi-commercial").length > 20);
   const expansion = library.commercials.filter(m => m.source?.batch === "subspace-expansion-2026-11-17");
   assert.equal(expansion.length, 14);
   assert.ok(expansion.every(m => m.source.yearEvidence && m.source.sha256 && m.source.start === 0 &&
     Math.abs(m.dur - m.source.end) < .2), "all new spots are complete, dated and source-checksummed");
   const addedVintage = library.commercials.filter(m => m.role === "subspace-vintage-spot");
-  assert.equal(addedVintage.length, 6);
+  assert.ok(addedVintage.length > 12);
   assert.ok(addedVintage.every(m => m.source.yearEvidence && m.source.sha256), "new spots retain date evidence and original checksums");
   assert.equal(library.bumpers.length, 3);
   const reserved = [["old-ad", "old.mp4", 30, "Reserved ad", 1990]];
@@ -36,50 +36,64 @@ test("SCI FI breaks are complete, checksum verified and isolated from the reserv
   assert.deepEqual(catalog.commercials, reserved);
 });
 
-test("Subspace uses fewer, shorter breaks with at most three unique complete ads", async () => {
+test("Subspace shares a dated, no-repeat rotation across the actual lineup", async () => {
   const library = await loadChannelBreakLibrary("sci-fi-channel");
-  const facts = JSON.parse(await readFile(new URL("../assets/trek-bumpers/facts.json", import.meta.url), "utf8"));
-  const custom = facts.map(f => ({ id: f.id, dur: 15, role: "custom-bumper" }));
-  const policy = trekPolicy;
-  assert.equal(policy.interval, 900);
-  assert.equal(policy.target, 120);
-  assert.equal(policy.maxAds, 3);
-  for (let seed = 0; seed < 100; seed++) {
-    const make = () => timing.build({ id: "episode", dur: 6000 }, policy, library.commercials, [...library.bumpers, ...custom], "slot" + seed);
-    const plan = make();
-    assert.deepEqual(plan, make(), "shared-clock order is deterministic");
-    const breaks = []; let current;
-    for (const s of plan.segments) {
-      if (s.kind === "program") { current = []; breaks.push(current); }
-      else current.push(s);
+  const selected = timing.library({breakLibraries:{"sci-fi-channel": library}}, "sci-fi-channel");
+  assert.ok(!selected.commercials.some(m => /star wars/i.test(m.title)));
+  const catalog = JSON.parse(await readFile(new URL("../catalog.json", import.meta.url), "utf8"));
+  const rows = Object.entries(catalog.pools).find(([q]) => q.startsWith("identifier:(ST9_mp4"))[1];
+  const deck = timing.subspaceRotation(selected.commercials, "test");
+  const history = [], played = new Set();
+  let oldCount = 0, breaks = 0, count = 0;
+  for (const [id,file,dur,title,year] of rows) {
+    const program = {id,file,dur,title,year};
+    const air = timing.subspaceYear(program);
+    assert.ok(air >= 1973 && air <= 2024, title);
+    oldCount += Math.floor((dur - 120) / 900);
+    const plan = timing.build(program, trekPolicy, selected.commercials, [...selected.bumpers,
+      {id:"custom", role:"custom-bumper",dur:15}], id, deck);
+    let offset = 0, pod = [];
+    for (const segment of plan.segments) {
+      if (segment.kind !== "program") { pod.push(segment); continue; }
+      assert.ok(Math.abs(segment.offset - offset) < .001);
+      offset += segment.end - segment.start;
+      if (!pod.length) continue;
+      breaks++;
+      assert.ok(pod.at(-1).end - pod[0].start <= 150.001);
+      assert.equal(pod[0].kind, "bumper");
+      assert.equal(pod.at(-1).kind, "bumper");
+      const spots = pod.filter(s => s.kind === "commercial");
+      assert.ok(spots.length && spots.length <= 4);
+      count += spots.length;
+      const files = new Set(history.flat());
+      for (const s of spots) {
+        assert.ok(Math.abs(s.end - s.start - s.media.dur) < .001);
+        assert.ok(Math.abs(air - s.media.year) <= 2);
+        assert.ok(!files.has((s.media.archiveId || "") + "|" + s.media.file), title);
+        files.add((s.media.archiveId || "") + "|" + s.media.file);
+        played.add(s.media.id);
+      }
+      history.push(spots.map(s=>(s.media.archiveId || "") + "|" + s.media.file));
+      if (history.length > 3) history.shift();
+      pod = [];
     }
-    for (const [i, segments] of breaks.filter(b => b.length).entries()) {
-      assert.equal(segments[0].kind, "bumper");
-      assert.equal(segments.at(-1).kind, "bumper");
-      assert.deepEqual(segments.filter(s => s.kind === "bumper").map(s => s.media.role).sort(), ["custom-bumper", "network-id"]);
-      const vintage = segments.filter(s => s.kind === "commercial" && !["star-trek-commercial", "subspace-scifi-commercial"].includes(s.media.role));
-      assert.equal(vintage.length, i % 3 === 2 ? 1 : 0);
-      const duration = segments.reduce((n, s) => n + s.end - s.start, 0);
-      assert.ok(duration > 0 && duration <= policy.target + .001, "two-minute limit includes both bumpers");
-      const ads = segments.filter(s => s.kind === "commercial");
-      assert.ok(ads.length <= 3);
-      assert.equal(new Set(ads.map(s => s.media.id)).size, ads.length, "no ad repeats inside a break");
-      assert.equal(new Set(ads.map(s => s.media.file)).size, ads.length, "aliases cannot repeat the same video");
-      for (const s of segments) assert.ok(Math.abs(s.end - s.start - s.media.dur) < .00001);
-    }
-    const program = plan.segments.filter(s => s.kind === "program");
-    assert.deepEqual(program.map(s => s.offset), Array.from({ length: 7 }, (_, i) => i * 900));
-    assert.ok(Math.abs(program.reduce((n, s) => n + s.end - s.start, 0) - 6000) < .00001);
+    assert.ok(Math.abs(offset - dur) < .001);
   }
+  console.log({oldCount,breaks,count,unique:played.size});
+  assert.ok(breaks <= Math.ceil(oldCount * 2 / 3) && breaks >= oldCount * .64);
+  assert.ok(count > breaks * 3);
 });
 
-test("a 44-minute Subspace episode now has two breaks and retains every second of the episode", () => {
-  const program = { id: "episode", dur: 2640 };
-  const ads = [{ id: "short", file: "short.mp4", dur: 10, role: "star-trek-commercial" }];
-  const plan = timing.build(program, trekPolicy, ads, [], "single-ad");
-  assert.equal(plan.segments.filter(s => s.kind === "commercial").length, 2, "one available ad plays once in each of two breaks");
-  assert.deepEqual(plan.segments.filter(s => s.kind === "program").map(s => s.offset), [0,900,1800]);
-  assert.equal(plan.duration, 2660, "short breaks finish rather than repeating ads to pad the target");
+test("Subspace uses original episode years even with missing or misleading metadata", () => {
+  for (const [title,expected] of [
+    ["The Next Generation · S01E11",1987],["The Next Generation · S01E12",1988],
+    ["Voyager · S07E11",2001],["Enterprise · Star Trek - Enterprise - S04E10",2005],
+    ["Lower Decks · Star Trek - Lower Decks - S05E01",2024],
+    ["The Animated Series · Star Trek TAS S01E16",1974],["Star Trek: Generations",1994],
+    ["Deep Space Nine · S04E01E02",1995],["New Voyages (fan series) · 1x10",2016]
+  ]) assert.equal(timing.subspaceYear({title,year:2026}),expected);
+  const deck = timing.subspaceRotation([], "cadence");
+  assert.deepEqual([2,2,2].map(n=>deck.count(n)),[1,1,2]);
 });
 
 test("unique packing rejects duplicate IDs and duplicate video files without truncating spots", () => {

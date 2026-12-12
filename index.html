@@ -561,7 +561,7 @@ select:focus-visible, textarea:focus-visible { outline: 2px solid var(--amber); 
 </div>
 
 <script src="media-compatibility.js?v=video-recovery-2"></script>
-<script src="commercial-timing.js?v=era-ad-decks-20261118"></script>
+<script src="commercial-timing.js?v=subspace-era-20261212"></script>
 <script src="assets/playback-recovery.js?v=1"></script>
 <script src="assets/captions.js?v=honest-language-fallback-20261118"></script>
 <script>
@@ -592,7 +592,7 @@ window.addEventListener("unhandledrejection", e => {
 // Nudity is filtered by subject tag, not title word, so classics like The Naked City and The Naked Kiss stay in.
 const SAFE = ` AND NOT subject:(nude OR nudity OR naked OR erotic OR erotica OR porn OR porno OR pornography OR sex OR sexy OR striptease OR stripper OR playboy OR fetish OR hentai OR nsfw OR bikini OR ecchi OR sexploitation OR nudie OR softcore OR "x-rated" OR xxx OR burlesque OR "h-anime" OR hanime OR lolicon OR shotacon OR yaoi OR nazi OR "neo-nazi" OR "white power") AND NOT title:(sexy OR striptease OR playboy OR nsfw OR bikini OR podcast OR adult OR porno OR hentai OR hanime OR ecchi OR xxx OR "x-rated" OR teaserama OR "boku no pico" OR seieki OR "2 girls 1 cup" OR oppai OR "mein kampf" OR "horst wessel" OR hitler OR "third reich" OR "uncle bane" OR gayniggers) AND NOT collection:tvnews`;
 const BUILT_IN = [
-  { name: "Subspace 97", desc: "Star Trek · full episodes, films & vintage breaks", library: "star-trek-v1", breaks: { library: "sci-fi-channel", mix: "trek-first", vintageEvery: 3, maxAds: 3, interval: 900, target: 120, minTail: 120 }, q: "identifier:(ST9_mp4 OR star-trek-1x-01-the-cage_20231231 OR star-trek-tas-s-01-e-05 OR star-trek-enterprise-complete OR star-trek-lower-decks-complete OR startrekcontinues_202006 OR stnewvoyages OR Popcornarchive-starTrekGenerations1994 OR Popcornarchive-starTrekInsurrection1998)" },
+  { name: "Subspace 97", desc: "Star Trek · full episodes, films & vintage breaks", library: "star-trek-v1", breaks: { library: "sci-fi-channel", mix: "trek-era", eraWindow: 2, maxAds: 4, interval: 900, target: 150, minTail: 120 }, q: "identifier:(ST9_mp4 OR star-trek-1x-01-the-cage_20231231 OR star-trek-tas-s-01-e-05 OR star-trek-enterprise-complete OR star-trek-lower-decks-complete OR startrekcontinues_202006 OR stnewvoyages OR Popcornarchive-starTrekGenerations1994 OR Popcornarchive-starTrekInsurrection1998)" },
   { name: "Ephemera",          desc: "Industrial and educational films",  q: "(" + "collection:prelinger" + ")" + SAFE },
   { name: "Ad Break",           desc: "Vintage TV commercials",            q: "(" + "collection:classic_tv_commercials" + ")" + SAFE },
   { name: "Saturday Toons",     desc: "Public domain cartoons",            q: `(collection:classic_cartoons OR (collection:animationandcartoons AND subject:(fleischer OR terrytoons OR "famous studios" OR "van beuren" OR iwerks OR popeye OR "betty boop" OR casper OR "felix the cat" OR "public domain cartoon" OR "public domain cartoons" OR "saturday morning cartoons")))` + SAFE },
@@ -1201,12 +1201,14 @@ async function continuousLineup(ch, t, count) {
     const first=ordered.indexOf(stage?.rotationStartId);if(first>0)ordered=[...ordered.slice(first),...ordered.slice(0,first)];
     const programs = await Promise.all(ordered.map(getMeta));
     const adPool = ch.breaks ? CommercialTiming.library(catalog, ch.breaks.library, ch.breaks.themedAds ? catalog?.channelAds?.[ch.no] || [] : []).commercials : catalog?.channelAds?.[ch.no] || [];
-    const adRotation = CommercialTiming.rotation?.(adPool, ch.q + "|channel-ad-rotation-v1");
+    const adRotation = ch.breaks?.mix === "trek-era"
+      ? CommercialTiming.subspaceRotation(adPool, ch.q + "|subspace-97")
+      : CommercialTiming.rotation?.(adPool, ch.q + "|channel-ad-rotation-v1");
     const unique = distinctPrograms(programs.filter(Boolean));
     // Small programme pools must not bake the same two ads into every repeat.
     // Repeat complete programme passes (bounded to 64), advancing the ad deck
     // while keeping programme order and every source second intact.
-    const passes = adRotation && ch.breaks?.mix !== "trek-first" ? Math.min(64, Math.max(1, Math.ceil(adPool.length / Math.max(1, unique.length)))) : 1;
+    const passes = adRotation && ch.breaks?.mix !== "trek-era" ? Math.min(64, Math.max(1, Math.ceil(adPool.length / Math.max(1, unique.length)))) : 1;
     return Array.from({ length: passes }, (_, pass) => unique.map(m => makeSlot(m, ch, 0,
       ch.q + "|" + m.id + "|continuous-v1" + (pass ? "|ad-cycle:" + pass : ""), adRotation))).flat();
   })().catch(error => { delete continuousCache[ch.q]; throw error; });

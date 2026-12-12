@@ -14,6 +14,18 @@ export async function loadChannelBreakLibrary(id, root = new URL("../", import.m
   const ids = new Set();
   for (const media of [...manifest.commercials, ...manifest.bumpers]) {
     if (id === "midnight-mirage" && !media.archiveId && media.source?.archiveId) media.archiveId = media.source.archiveId;
+    // Individual Archive MP4s use the same playback path as the programme.
+    // Keep the original strict local-file validation for every other entry.
+    if (id === "sci-fi-channel" && media.channelOnly === 97 && media.local === false && manifest.commercials.includes(media)) {
+      if (ids.has(media.id) || !/^[a-zA-Z0-9_.-]+$/.test(media.archiveId || "") ||
+          media.archiveId !== media.source?.archiveId || media.file !== media.source.file ||
+          !/^[^/\\]+\.mp4$/i.test(media.file) || !/^[a-f0-9]{64}$/.test(media.sha256) ||
+          media.source.sha256 !== media.sha256 || !(media.dur >= 8 && media.dur <= 90) ||
+          !Number.isInteger(media.year) || media.year < 1970 || media.year > 2024)
+        throw new Error("Invalid Archive spot: " + media.id);
+      ids.add(media.id);
+      continue;
+    }
     if (ids.has(media.id) || !new RegExp(`^assets/${folder}/[a-z0-9-]+\\.mp4$`).test(media.file) || !media.local || !(media.dur > 0 && media.dur <= 90)) throw new Error("Invalid break media: " + media.id);
     const [first,last] = manifest.yearRange || [1970,1999];
     if (manifest.commercials.includes(media) && !(media.year >= first && media.year <= last)) throw new Error("Undated commercial: " + media.id);

@@ -60,7 +60,117 @@ const CommercialTiming = (() => {
       return chosen;
     };
   }
+  // TVmaze original air dates, expressed as the first episode after New Year
+  // in each season. Archive upload dates (including The Cage's 2023 upload)
+  // are unrelated. The Cage first aired in full on TV in 1988.
+  const airYears = {
+    "The Next Generation": [1987, 12, 5, 10, 11, 10, 12, 12],
+    "Deep Space Nine": [1993, 1, 11, 11, 11, 11, 10, 11],
+    "Voyager": [1995, 1, 13, 13, 13, 11, 11, 11],
+    "Enterprise": [2001, 12, 13, 12, 10],
+    "Lower Decks": [2020, 1, 1, 1, 1, 1],
+    "The Animated Series": [1973, 15, 1]
+  };
+  function subspaceYear(program) {
+    const [series, episode = ""] = (program.identityTitle || program.title || "").split(" · ");
+    if (series === "Star Trek: Generations") return 1994;
+    if (series === "Star Trek: Insurrection") return 1998;
+    if (series === "The Original Series" && /The Cage/i.test(episode)) return 1988;
+    const match = episode.match(/(?:S(\d+)E|(\d+)x)(\d+)/i);
+    if (match) {
+      const season = +(match[1] || match[2]), number = +match[3];
+      if (series === "Star Trek Continues (fan series)")
+        return [2013,2014,2014,2015,2015,2016,2016,2017,2017,2017,2017][number-1];
+      if (series === "New Voyages (fan series)")
+        return [2004,2004,2006,2007,2008,2011,2012,2013,2014,2016][number-1];
+      const dates = airYears[series];
+      if (dates?.[season]) {
+        const januaryStart = dates[1] === 1;
+        return dates[0] + season - 1 + Number(number >= dates[season]) - Number(januaryStart);
+      }
+    }
+    return Number(program.year) || null;
+  }
+
+  const starWars = m => /star[\W_]*wars|shadows.of.the.empire|episode.one.racer|energizer.vader|taco.bell.force|trilogy.vhs|scifi-shadows-/i.test([m.id,m.title,m.file,m.source?.archiveId].join(" "));
+  function subspaceRotation(ads, seed) {
+    const pool = ads.filter(m => !starWars(m));
+    const deck = rollingDeck(pool, seed);
+    const history = [], lastBumpers = new Map();
+    let carry = 0;
+    return {
+      count(opportunities) {
+        // Keep two out of every three former breaks across episode boundaries.
+        carry += opportunities * 2;
+        const count = Math.floor(carry / 3);
+        carry %= 3;
+        return count;
+      },
+      bumper(pool, role, key) {
+        const choices = pool.filter(m => m.role === role);
+        const fresh = choices.filter(m => m.id !== lastBumpers.get(role));
+        const list = fresh.length ? fresh : choices;
+        const chosen = list[hash(key + role) % list.length];
+        if (chosen) lastBumpers.set(role, chosen.id);
+        return chosen;
+      },
+      spots(year, budget, limit, window) {
+        const recent = history.flat(), chosen = [];
+        const trek = m => m.role === "star-trek-commercial";
+        const sci = m => m.role === "subspace-scifi-commercial";
+        const general = m => !trek(m) && !sci(m);
+        const eligible = m => Math.abs(m.year - year) <= window;
+        // Skip a category if it would force a recent repeat. Leave a break
+        // shorter when the era is thin instead of filling it with reruns.
+        const banned = [...recent];
+        // Pace small eras over four breaks instead of exhausting them at once.
+        const size = pool.filter(eligible).length;
+        const remaining = size - recent.filter(eligible).length;
+        limit = Math.min(limit, Math.ceil(size / 4), Math.max(1, Math.floor(size / 4), remaining - 3 * Math.floor(size / 4)));
+        for (const category of [trek, sci, general, () => true]) {
+          const room = limit - chosen.length;
+          if (!room) break;
+          const picked = deck(budget, [general, sci, trek].includes(category) ? 1 : room,
+            [], banned, null, m => eligible(m) && category(m));
+          for (const m of picked) { chosen.push(m); banned.push(m); budget -= m.dur; }
+        }
+        if (chosen.length) history.push(chosen);
+        if (history.length > 3) history.shift();
+        return chosen;
+      }
+    };
+  }
+
+  function subspace(program, policy, ads, bumpers, seed, rotation) {
+    const year = subspaceYear(program), segments = [];
+    const state = rotation || subspaceRotation(ads, seed);
+    const opportunities = Math.max(0, Math.floor((program.dur - policy.minTail) / policy.interval));
+    const breaks = state.count(opportunities);
+    let t = 0, cursor = 0;
+    function add(kind, media, length = media.dur, offset = 0) {
+      segments.push({ kind, media, start: t, end: t + length, offset, index: segments.length });
+      t += length;
+    }
+    for (let i = 1; i <= breaks; i++) {
+      const key = seed + ":break:" + i;
+      const ends = ["custom-bumper", "network-id"].map(role => state.bumper(bumpers, role, key)).filter(Boolean);
+      const budget = policy.target - ends.reduce((sum, m) => sum + m.dur, 0);
+      const spots = state.spots(year, budget, policy.maxAds, policy.eraWindow);
+      if (!spots.length) continue;
+      const cut = Math.floor(program.dur * i / (breaks + 1));
+      add("program", program, cut - cursor, cursor);
+      cursor = cut;
+      if (hash(key) % 2) ends.reverse();
+      if (ends[0]) add("bumper", ends[0]);
+      for (const spot of spots) add("commercial", spot);
+      if (ends[1]) add("bumper", ends[1]);
+    }
+    add("program", program, program.dur - cursor, cursor);
+    return { segments, duration: t };
+  }
+
   function build(program, policy, ads, bumpers, seed, adRotation = null) {
+    if (policy?.mix === "trek-era") return subspace(program, policy, ads, bumpers, seed, adRotation);
     // Midnight Mirage's fixed-era movie spots are a BETWEEN-FILMS pod, never
     // scene interruptions. The film's release year does not limit these spots.
     if (policy?.mix === "between-films") {
@@ -143,7 +253,7 @@ const CommercialTiming = (() => {
     const [first, last] = source?.yearRange || [1970, 1999];
     const commercials = (source?.commercials || []).map(r => Array.isArray(r)
       ? { id: r[0], file: r[1], dur: r[2], title: r[3], year: r[4], archiveId: r[6] } : r)
-      .filter(m => Number(m.year) >= first && Number(m.year) <= last);
+      .filter(m => Number(m.year) >= first && Number(m.year) <= last && (id !== "sci-fi-channel" || !starWars(m)));
     if (!themedAds.length) return { commercials, bumpers: source?.bumpers || [] };
     const ids = new Set(), files = new Set();
     const combined = [...commercials, ...themedAds.filter(media =>
@@ -179,5 +289,5 @@ const CommercialTiming = (() => {
     segments.forEach((s,i) => s.index = i);
     return { ...timeline, segments };
   }
-  return { build, at, pack, rotation, cycle, library, program, edit };
+  return { build, at, pack, subspaceYear, subspaceRotation, rotation, cycle, library, program, edit };
 })();

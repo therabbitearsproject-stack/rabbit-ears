@@ -68,7 +68,7 @@ export function channelAdPools(channels,media){
 }
 export function mergeAds(catalog,extra=[]){
  const all=[...(catalog.commercials||[]).map(r=>({id:r[0],file:r[1],dur:r[2],title:r[3],year:Number(r[4]),archiveId:r[6]||r[0],role:'archival-commercial'})),...Object.values(catalog.breakLibraries||{}).flatMap(l=>(l.commercials||[]).filter(m=>m.role?.includes('commercial')||m.role==='recorded-advertiser-spot')),...extra];
- const seen=new Set();return all.filter(m=>{const k=(m.archiveId||m.id)+'|'+m.file;if(seen.has(k)||!Number.isInteger(Number(m.year))||Number(m.year)<1940||Number(m.year)>2008||m.dur<8||m.dur>90)return false;seen.add(k);return true;}).map(m=>{
+ const seen=new Set();return all.filter(m=>{const k=(m.archiveId||m.id)+'|'+m.file;if(m.channelOnly===97||seen.has(k)||!Number.isInteger(Number(m.year))||Number(m.year)<1940||Number(m.year)>2008||m.dur<8||m.dur>90)return false;seen.add(k);return true;}).map(m=>{
   const topics=[...new Set([...(Array.isArray(m.topics)?m.topics:[]).filter(t=>t in TOPICS),...topicsFor(m)])]
    .filter(t=>!(t==='music'&&console.test(m.title)&&!audioGear.test(m.title)));
   return {...m,topics};

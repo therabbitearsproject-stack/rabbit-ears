@@ -2,7 +2,7 @@
 // searches again. Every source/admission input outside this list stays full-build.
 import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
-const allowed=/^(?:index\.html|commercial-timing\.js|catalog\.json|DEVLOG\.md|docs\/[^\n]+\.(?:md|json)|assets\/captions\.js|assets\/(?:scifi|porchlight|midnight-mirage)-breaks\/[^/]+\.(?:json|mp4)|scripts\/(?:themed-ad-library|themed-ads|refresh-themed-ads|curated-ad-retention|refresh-ad-catalog|ad-only-publish|stage-programming)\.(?:mjs|json)|scripts\/[a-z0-9-]+\.test\.mjs|\.github\/workflows\/catalog\.yml)$/;
+const allowed=/^(?:index\.html|commercial-timing\.js|catalog\.json|DEVLOG\.md|docs\/[^\n]+\.(?:md|json)|assets\/captions\.js|assets\/(?:scifi|porchlight|midnight-mirage)-breaks\/[^/]+\.(?:json|mp4)|scripts\/(?:channel-break-library|themed-ad-library|themed-ads|refresh-themed-ads|curated-ad-retention|refresh-ad-catalog|ad-only-publish|stage-programming)\.(?:mjs|json)|scripts\/[a-z0-9-]+\.test\.mjs|\.github\/workflows\/catalog\.yml)$/;
 function programmeInputs(html){
  html=html.replace(/\r\n/g,'\n');
  const safe=html.match(/^const SAFE = `[^`]*`;$/m)?.[0],from=html.indexOf('const BUILT_IN = ['),to=html.indexOf('\n];',from);
