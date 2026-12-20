@@ -1196,6 +1196,95 @@ function distinctPrograms(programs){
   for(const media of programs){const keys=programKeys(media),duplicate=keys.some(key=>seen.has(key));keys.forEach(key=>seen.add(key));if(!duplicate)result.push(media);}
   return result;
 }
+// Subspace 97 uses the same Chicago broadcast day on every device.
+const subspacePlans = new WeakMap();
+function subspacePlan(templates, anchor, previous) {
+  const specialSources = new Set([
+    "the-next-generation-20th-anniversary",
+    "star-trek-60th-anniversary-specials",
+    "for-the-love-of-spock",
+    "william-shatners-star-trek-memories-1995-vhs",
+    "galaxy-con-live-comic-con-panel-star-trek-tng-actors-jonathan-frakes-denise-cros",
+    "galaxy-con-live-comic-con-panel-star-trek-actors-william-shatner-marina-sirtis-a",
+    "youtube-gz72sL0bNYI",
+    "nasa_tv-Comic-Con_2016_Panel_-_Star_Trek_NASA_Boldly_Go",
+    "star-trek-day-2020-strange-new-worlds-panel",
+    "star-trek-bts",
+    "star-trek-beyond-bts",
+    "star-trek-into-darkness-bts",
+    "star-trek-deep-sapce-nine-behind-the-scenes",
+    "star-trek-deep-space-nine-best-buy-exclusive-bonus-extras",
+    "star-trek-30-years-and-beyond",
+    "nasa_tv-STEM_in_30_Star_Trek_at_50_-_Science_Fiction_to_Science_Fact"
+]);
+  const specials = [], normal = [], episodes = new Map();
+  for (const p of templates) {
+    if (specialSources.has(p.m.archiveId)) { specials.push(p); continue; }
+    normal.push(p);
+    const match = /^(The Next Generation|Deep Space Nine).*?S(\d\d)E(\d\d)/i.exec(p.m.identityTitle || p.m.title);
+    if (match) episodes.set((/^Deep/i.test(match[1]) ? 'D' : 'T') + match[2] + match[3], p);
+  }
+  // Each unit stays in story order, including the two-part episodes.
+  const units = [
+    'T0120','D0401','T0220','D0409','T0317','D0415','T0407','D0418',
+    'T0426 T0501','D0503','T0510','D0507','T0516','D0521','T0608',
+    'D0603','T0616 T0617','D0607','T0623','D0616','T0711','D0707',
+    'T0713','D0722','T0721','T0305','T0307'
+  ].map(group => group.split(' ').map(key => episodes.get(key))).filter(group => group.every(Boolean));
+  if (!normal.length) return () => [];
+  const day = new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short'});
+  const wednesday = t => day.format(t*1000)==='Wed';
+  const slots = [];
+  let cursor=anchor, regular=0, special=0, since=0, lastEnd=anchor, feature=0, pending=[], last=previous;
+  // Start conservatively on every restage, even if the last special is outside the saved window.
+  const spacing = Math.max(18, Math.floor(normal.length / Math.max(1,specials.length)));
+  const ids = ['Honor runs in the family','Prune juice','The House of Mogh','Today is a good day for TV'];
+  function advance() {
+    let p;
+    if (units.length && wednesday(cursor)) {
+      if (!pending.length) {
+        // Save a two-parter for next Wednesday if part two would start Thursday.
+        let group = units[feature % units.length];
+        if (group.length>1 && !wednesday(cursor+group[0].end+5)) {
+          const swap=(feature+1)%units.length;
+          [units[feature%units.length],units[swap]]=[units[swap],group];
+          group=units[feature%units.length];
+        }
+        feature++;
+        if (group[0].m.id===last && units.length>1) group=units[feature++ % units.length];
+        pending=group.slice();
+      }
+      p=pending.shift();
+      const n=slots.length ? (slots.at(-1).warfIndex ?? -1)+1 : 0;
+      const id=n%4, media={id:'warf-'+id,title:'Warf Wednesdays | '+ids[id],file:'assets/warf97-id-'+id+'.mp4',
+        local:true,kind:'bumper',role:'custom-bumper',dur:5,width:960,height:540};
+      const segments=[{kind:'bumper',media,start:0,end:5,offset:0,index:0},
+        ...p.timeline.segments.map((s,i)=>({...s,start:s.start+5,end:s.end+5,index:i+1}))];
+      p={...p,warfIndex:n,m:{...p.m,title:'Warf Wednesdays · '+p.m.title},
+        timeline:{...p.timeline,segments,duration:p.end+5},end:p.end+5};
+    } else if (specials.length && since>=spacing && cursor-lastEnd>=43200 &&
+               !wednesday(cursor+specials[special%specials.length].end-0.001)) {
+      p=specials[special++ % specials.length];
+      since=0; lastEnd=cursor+p.end;
+    } else {
+      p=normal[regular++ % normal.length];
+      if (p.m.id===last && normal.length>1) p=normal[regular++ % normal.length];
+      since++;
+    }
+    if (!(p.end>0 && Number.isFinite(p.end))) throw Error('Invalid Subspace runtime');
+    slots.push({...p,start:cursor,v0:cursor,end:cursor+p.end});
+    cursor+=p.end;
+    last=p.m.id;
+  }
+  return (time,count)=>{
+    while(cursor<=time) advance();
+    let lo=0,hi=slots.length;
+    while(lo<hi){const mid=(lo+hi)>>>1;if(slots[mid].end<=time)lo=mid+1;else hi=mid;}
+    while(slots.length<lo+count) advance();
+    return slots.slice(lo,lo+count);
+  };
+}
+
 async function continuousLineup(ch, t, count) {
   if (!continuousCache[ch.q]) continuousCache[ch.q] = (async () => {
     const ids = await getList(ch), stage=catalog?.programming?.channels?.[ch.no], leading=(stage?.leadIds||[]).filter(id=>ids.includes(id));
@@ -1219,12 +1308,17 @@ async function continuousLineup(ch, t, count) {
   if (!templates.length) delete continuousCache[ch.q];
   const staged = catalog?.programming?.channels?.[ch.no];
   const anchor = staged?.until || EPOCH;
+  const cycle = (time,n) => {
+    if (ch.no!==97 || ch.library!=="star-trek-v1" || time<anchor) return CommercialTiming.cycle(templates,anchor,time,n);
+    if (!subspacePlans.has(templates)) subspacePlans.set(templates,subspacePlan(templates,anchor,staged?.items?.at(-1)?.m.id));
+    return subspacePlans.get(templates)(time,n);
+  };
   if (staged?.items?.length && t >= staged.items[0].start && t < staged.until) {
     const kept = staged.items.filter(p => p.end > t).slice(0, count);
     if (kept.length >= count) return kept;
-    return [...kept, ...CommercialTiming.cycle(templates, anchor, anchor, count - kept.length)];
+    return [...kept, ...cycle(anchor, count - kept.length)];
   }
-  return CommercialTiming.cycle(templates, anchor, t, count);
+  return cycle(t, count);
 }
 async function lineup(ch, t, count) {
   // Full episodes and their internal breaks run continuously, including across the legacy block boundary.
