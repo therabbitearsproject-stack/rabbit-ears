@@ -45,7 +45,7 @@ export function episodeRows(data, source, pickSub = () => "") {
     const label = base(f.name).replace(/[._]/g, " ").replace(/\s+/g, " ").trim();
     const title = source.kind === "special" ? source.programs[f.name].title : source.kind === "film" ? source.series : broadcast ?
       `${names[broadcast[1].toUpperCase()]} · ${broadcast[2].toUpperCase()} · ${broadcast[3].replace(/\./g, " ")}` : `${source.series} · ${label}`;
-    const year = String([].concat(data.metadata?.year || data.metadata?.date || "")[0]).slice(0, 4);
+    const year = String(source.programs?.[f.name]?.year || [].concat(data.metadata?.year || data.metadata?.date || "")[0]).slice(0, 4);
     // Some reviewed collections number captions separately from their video filenames.
     // Only use an explicit match for this source, and only while the file exists there.
     const captionName = source.captionFiles?.[f.name.replace(/\.ia\.mp4$/i, ".mp4")];

@@ -15,6 +15,7 @@ test("franchise searches reserve slots, deduplicate uploads and count only playa
     await copyFile(new URL("../media-compatibility.js", import.meta.url), join(dir, "media-compatibility.js"));
     await copyFile(new URL("build-catalog.mjs", import.meta.url), join(dir, "scripts/build-catalog.mjs"));
     await copyFile(new URL("program-quality.mjs", import.meta.url), join(dir, "scripts/program-quality.mjs"));
+    await copyFile(new URL("star-trek-library.json", import.meta.url), join(dir, "scripts/star-trek-library.json"));
     await copyFile(new URL("channel-policies.json", import.meta.url), join(dir, "scripts/channel-policies.json"));
     await copyFile(new URL("themed-ad-library.mjs", import.meta.url), join(dir, "scripts/themed-ad-library.mjs"));
     await copyFile(new URL("midnight-mirage-programming.mjs", import.meta.url), join(dir, "scripts/midnight-mirage-programming.mjs"));
