@@ -16,6 +16,14 @@ function better(a, b) {
     Number(b.source === "original") - Number(a.source === "original") || a.name.localeCompare(b.name);
 }
 export function selectEpisodeFiles(files, source) {
+  if (source.kind === "special") {
+    const allowed = source.programs;
+    return Object.keys(allowed).map(name => files.find(f =>
+      f.name === name && !f.private && /\.mp4$/i.test(name) &&
+      Number(f.width) >= 600 && Number(f.height) >= 480 &&
+      Math.abs(seconds(f.length) - allowed[name].seconds) <= 2
+    )).filter(Boolean);
+  }
   const candidates = files.filter(f => /\.mp4$/i.test(f.name) && !f.private &&
     (source.audioPolicy !== "archive-aac" || (/\.ia\.mp4$/i.test(f.name) && f.source === "derivative" && /h\.264/i.test(f.format || ""))) &&
     seconds(f.length) >= (source.kind === "film" ? 3600 : 1200) && seconds(f.length) <= 10800 &&
@@ -35,7 +43,7 @@ export function episodeRows(data, source, pickSub = () => "") {
     const broadcast = base(f.name).match(/^ST9\d+\.(TNG|DS9|VOY)-(s\d+e\d+(?:e\d+)?)\.(.*)$/i);
     const names = { TNG: "The Next Generation", DS9: "Deep Space Nine", VOY: "Voyager" };
     const label = base(f.name).replace(/[._]/g, " ").replace(/\s+/g, " ").trim();
-    const title = source.kind === "film" ? source.series : broadcast ?
+    const title = source.kind === "special" ? source.programs[f.name].title : source.kind === "film" ? source.series : broadcast ?
       `${names[broadcast[1].toUpperCase()]} · ${broadcast[2].toUpperCase()} · ${broadcast[3].replace(/\./g, " ")}` : `${source.series} · ${label}`;
     const year = String([].concat(data.metadata?.year || data.metadata?.date || "")[0]).slice(0, 4);
     // Some reviewed collections number captions separately from their video filenames.
@@ -58,7 +66,10 @@ export async function buildTrekPool(library, loadMetadata, pickSub, previous = [
       console.log(`  ${source.series}: ${episodes.length} full programs`);
     } catch (error) {
       // Reuse only this approved collection's already-migrated episodes, never the old search pool.
-      const saved = previous.filter(r => r[6] === source.id && (source.audioPolicy !== "archive-aac" || /\.ia\.mp4$/i.test(r[1])));
+      const saved = previous.filter(r => r[6] === source.id &&
+        (source.kind !== "special" || (Object.hasOwn(source.programs, r[1]) &&
+          Math.abs(r[2] - source.programs[r[1]].seconds) <= 2 && r[7] >= 600 && r[8] >= 480)) &&
+        (source.audioPolicy !== "archive-aac" || /\.ia\.mp4$/i.test(r[1])));
       rows.push(...saved);
       console.log(`! ${source.series}: ${error.message}; kept ${saved.length} previously approved programs`);
     }

@@ -1,15 +1,36 @@
 {
   "version": 2,
-  "notes": "Reviewed collections of full episodes and feature films. No open-ended searches: broadcast tapes, trailers, interviews and commentary are deliberately excluded. Resolution is a screening aid; source collections must also be visually reviewed. Only browser-playable MP4 files are used.",
+  "notes": "Full episodes and films plus individually listed nonfiction specials. Only exact special filenames and matching runtimes qualify. Keep normal episode filters for all other sources.",
   "rejected": [
-    { "id": "Star_Trek_Next_Generation_July_1993", "reason": "Visually reviewed: severely smeared picture, tape damage and loss of facial detail." }
+    {
+      "id": "Star_Trek_Next_Generation_July_1993",
+      "reason": "Visually reviewed: severely smeared picture, tape damage and loss of facial detail."
+    }
   ],
   "sources": [
-    { "id": "ST9_mp4", "series": "Star Trek", "audioPolicy": "archive-aac", "notes": "Individual TNG, DS9 and Voyager episodes; disc-sourced SD. Originals contain AC-3 surround audio. Use the Archive's H.264/AAC derivatives at the same listed resolution so browser playback includes sound." },
-    { "id": "star-trek-1x-01-the-cage_20231231", "series": "The Original Series", "notes": "Only files meeting the 480-line floor qualify; smaller encodes are excluded." },
-    { "id": "star-trek-tas-s-01-e-05", "series": "The Animated Series", "audioPolicy": "archive-aac", "notes": "Full 1080-line episodes. Originals have AC-3 audio; use the matching H.264/AAC Archive derivatives, which retain the 1080-line picture." },
-    { "id": "star-trek-enterprise-complete", "series": "Enterprise", "minHeight": 400, "notes": "Clean widescreen SD for seasons 1–2; choose 1080p originals over 480p derivatives for seasons 3–4." },
-    { "id": "star-trek-lower-decks-complete", "series": "Lower Decks", "notes": "Full episodes in clean 480p MP4. Higher-resolution MKV/ZIP sources are not playable by this player." },
+    {
+      "id": "ST9_mp4",
+      "series": "Star Trek",
+      "audioPolicy": "archive-aac",
+      "notes": "Individual TNG, DS9 and Voyager episodes; disc-sourced SD. Originals contain AC-3 surround audio. Use the Archive's H.264/AAC derivatives at the same listed resolution so browser playback includes sound."
+    },
+    {
+      "id": "star-trek-1x-01-the-cage_20231231",
+      "series": "The Original Series",
+      "notes": "Only files meeting the 480-line floor qualify; smaller encodes are excluded."
+    },
+    {
+      "id": "star-trek-tas-s-01-e-05",
+      "series": "The Animated Series",
+      "audioPolicy": "archive-aac",
+      "notes": "Full 1080-line episodes. Originals have AC-3 audio; use the matching H.264/AAC Archive derivatives, which retain the 1080-line picture."
+    },
+    {
+      "id": "star-trek-enterprise-complete",
+      "series": "Enterprise",
+      "minHeight": 400,
+      "notes": "Clean widescreen SD for seasons 1–2; choose 1080p originals over 480p derivatives for seasons 3–4."
+    },
     {
       "id": "startrekcontinues_202006",
       "series": "Star Trek Continues (fan series)",
@@ -28,8 +49,326 @@
         "1x11 To Boldly Go Part II.mp4": "111-English-CC.srt"
       }
     },
-    { "id": "stnewvoyages", "series": "New Voyages (fan series)", "notes": "Full 720p/1080p episodes; original and derivative copies are deduplicated." },
-    { "id": "Popcornarchive-starTrekGenerations1994", "series": "Star Trek: Generations", "kind": "film", "notes": "Full feature, 720p playable MP4." },
-    { "id": "Popcornarchive-starTrekInsurrection1998", "series": "Star Trek: Insurrection", "kind": "film", "notes": "Full feature, 720p playable MP4." }
+    {
+      "id": "stnewvoyages",
+      "series": "New Voyages (fan series)",
+      "notes": "Full 720p/1080p episodes; original and derivative copies are deduplicated."
+    },
+    {
+      "id": "Popcornarchive-starTrekGenerations1994",
+      "series": "Star Trek: Generations",
+      "kind": "film",
+      "notes": "Full feature, 720p playable MP4."
+    },
+    {
+      "id": "Popcornarchive-starTrekInsurrection1998",
+      "series": "Star Trek: Insurrection",
+      "kind": "film",
+      "notes": "Full feature, 720p playable MP4."
+    },
+    {
+      "id": "the-next-generation-20th-anniversary",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "Star Trek Visual Effects Magic - A Roundtable Discussion.mp4": {
+          "title": "Star Trek Visual Effects Magic",
+          "seconds": 1492.45,
+          "width": 852,
+          "height": 480
+        },
+        "The Next Generation's Impact - 20 Years Later.mp4": {
+          "title": "The Next Generation's Impact - 20 Years Later",
+          "seconds": 1728.52,
+          "width": 852,
+          "height": 480
+        },
+        "The Next Generation's Legacy - 2007.mp4": {
+          "title": "The Next Generation's Legacy - 2007",
+          "seconds": 1565.89,
+          "width": 852,
+          "height": 480
+        }
+      }
+    },
+    {
+      "id": "star-trek-60th-anniversary-specials",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "Star Trek 25th Anniversary Special (1991).mp4": {
+          "title": "Star Trek 25th Anniversary Special (1991)",
+          "seconds": 6397.4,
+          "width": 854,
+          "height": 480
+        },
+        "Star Trek Greatest Moments (1999).mp4": {
+          "title": "Star Trek Greatest Moments (1999)",
+          "seconds": 3471.38,
+          "width": 854,
+          "height": 480
+        }
+      }
+    },
+    {
+      "id": "for-the-love-of-spock",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "For the Love of Spock 2016.mp4": {
+          "title": "For the Love of Spock",
+          "seconds": 6685.69,
+          "width": 824,
+          "height": 480
+        }
+      }
+    },
+    {
+      "id": "william-shatners-star-trek-memories-1995-vhs",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "William Shatners Star Trek Memories 1995 VHS.mp4": {
+          "title": "William Shatner’s Star Trek Memories",
+          "seconds": 4375.37,
+          "width": 720,
+          "height": 480
+        }
+      }
+    },
+    {
+      "id": "galaxy-con-live-comic-con-panel-star-trek-tng-actors-jonathan-frakes-denise-cros",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "GalaxyCon Live Comic-Con panel Star Trek TNG actors Jonathan Frakes, Denise Crosby and Marina Sirtis, with tribute to Richard Arnold, recorded Jan 2021.mp4": {
+          "title": "GalaxyCon · Frakes, Crosby and Sirtis",
+          "seconds": 2549.2,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    },
+    {
+      "id": "galaxy-con-live-comic-con-panel-star-trek-actors-william-shatner-marina-sirtis-a",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "GalaxyCon Live Comic-Con panel, Star Trek actors William Shatner Marina Sirtis and Brent Spiner 11-7-2020.mp4": {
+          "title": "GalaxyCon · Shatner, Sirtis and Spiner",
+          "seconds": 3273.7,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    },
+    {
+      "id": "youtube-gz72sL0bNYI",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "gz72sL0bNYI.mp4": {
+          "title": "The Captains · Comic-Con 2011",
+          "seconds": 2443.22,
+          "width": 854,
+          "height": 480
+        }
+      }
+    },
+    {
+      "id": "nasa_tv-Comic-Con_2016_Panel_-_Star_Trek_NASA_Boldly_Go",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "Comic-Con_2016_Panel_-_Star_Trek_NASA_Boldly_Go.mp4": {
+          "title": "Star Trek & NASA Boldly Go",
+          "seconds": 2253.82,
+          "width": 854,
+          "height": 480
+        }
+      }
+    },
+    {
+      "id": "star-trek-day-2020-strange-new-worlds-panel",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "Star_Trek_Day_2020_Strange_New_Worlds_Panel-kY4RvbEGLFE.ia.mp4": {
+          "title": "Star Trek Day · Strange New Worlds Panel",
+          "seconds": 1660.25,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    },
+    {
+      "id": "star-trek-bts",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "Star Trek_bts.mp4": {
+          "title": "Behind the Scenes · Star Trek (2009)",
+          "seconds": 12047.24,
+          "width": 854,
+          "height": 480
+        }
+      }
+    },
+    {
+      "id": "star-trek-beyond-bts",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "Star Trek Beyond_bts.mp4": {
+          "title": "Behind the Scenes · Star Trek Beyond",
+          "seconds": 3814.09,
+          "width": 854,
+          "height": 480
+        }
+      }
+    },
+    {
+      "id": "star-trek-into-darkness-bts",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "Star Trek Into Darkness_bts.mp4": {
+          "title": "Behind the Scenes · Star Trek Into Darkness",
+          "seconds": 2415.69,
+          "width": 854,
+          "height": 480
+        }
+      }
+    },
+    {
+      "id": "star-trek-deep-sapce-nine-behind-the-scenes",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "Star Trek Deep Sapce Nine - Behind The Scenes.mp4": {
+          "title": "Deep Space Nine · Behind the Scenes",
+          "seconds": 3093.18,
+          "width": 646,
+          "height": 480
+        }
+      }
+    },
+    {
+      "id": "star-trek-deep-space-nine-best-buy-exclusive-bonus-extras",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "DS9.s1 - The Deep Space Nine Scrapbook 13.58 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S1 · The Deep Space Nine Scrapbook",
+          "seconds": 838.09,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s2 - Quark's Story 11.39 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S2 · Quark's Story",
+          "seconds": 699.6,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s3 - The U.S.S. Defiant 10.00 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S3 · The U.S.S. Defiant",
+          "seconds": 600.27,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s4 - Bob Blackman's Designs of the Future 06.50 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S4 · Bob Blackman's Designs of the Future",
+          "seconds": 410.73,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s4 - Deep Space Nine Chronicles 45.42 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S4 · Deep Space Nine Chronicles",
+          "seconds": 2742.16,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s4 - Sketchbook Jim Martin 07.47 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S4 · Sketchbook Jim Martin",
+          "seconds": 467.21,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s5 - DS9 Sketchbook John Eaves 11.44 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S5 · DS9 Sketchbook John Eaves",
+          "seconds": 704.68,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s5 - Ferengi Culture 05.41 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S5 · Ferengi Culture",
+          "seconds": 341.39,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s6 - Ferengi Rules Of Acquisition The Beginning 04.57 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S6 · Ferengi Rules Of Acquisition The Beginning",
+          "seconds": 297.04,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s6 - Ferengi Rules Of Acquisition The Sequel 07.48 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S6 · Ferengi Rules Of Acquisition The Sequel",
+          "seconds": 468.02,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s6 - Inside One Little Ship 04.35 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S6 · Inside One Little Ship",
+          "seconds": 275.08,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s7 - Morn Speaks! 07.34 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S7 · Morn Speaks!",
+          "seconds": 454.67,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s7 - Sketchbook John Eaves 06.46 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S7 · Sketchbook John Eaves",
+          "seconds": 406.54,
+          "width": 640,
+          "height": 480
+        },
+        "DS9.s7 - Special Crew Profile Ezri Dax 09.47 480i-dvd AC3-2ch subs.mp4": {
+          "title": "DS9 S7 · Special Crew Profile Ezri Dax",
+          "seconds": 587.63,
+          "width": 640,
+          "height": 480
+        }
+      }
+    },
+    {
+      "id": "star-trek-30-years-and-beyond",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "Star Trek 30 Years and Beyond.mp4": {
+          "title": "Star Trek · 30 Years and Beyond",
+          "seconds": 7080.84,
+          "width": 640,
+          "height": 480
+        }
+      }
+    },
+    {
+      "id": "nasa_tv-STEM_in_30_Star_Trek_at_50_-_Science_Fiction_to_Science_Fact",
+      "series": "Star Trek specials",
+      "kind": "special",
+      "programs": {
+        "STEM_in_30_Star_Trek_at_50_-_Science_Fiction_to_Science_Fact.mp4": {
+          "title": "Star Trek at 50 · Science Fiction to Science Fact",
+          "seconds": 1716.12,
+          "width": 854,
+          "height": 480
+        }
+      }
+    }
   ]
 }

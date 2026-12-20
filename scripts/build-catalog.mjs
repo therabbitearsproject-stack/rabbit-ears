@@ -120,7 +120,7 @@ for (const ch of BUILT_IN) {
     }
     if (ch.library !== "star-trek-v1") throw new Error("Unknown reviewed library: " + ch.library);
     const library = JSON.parse(await readFile(new URL("./star-trek-library.json", import.meta.url), "utf8"));
-    pools[ch.q] = await buildTrekPool(library, id => getJSON("https://archive.org/metadata/" + encodeURIComponent(id)), pickSub, prev.pools?.[ch.q]);
+    pools[ch.q] = await buildTrekPool(library, id => getJSON("https://archive.org/metadata/" + encodeURIComponent(id)), pickSub, prev.pools?.[ch.q] ?? prev.pools?.["identifier:(ST9_mp4 OR star-trek-1x-01-the-cage_20231231 OR star-trek-tas-s-01-e-05 OR star-trek-enterprise-complete OR star-trek-lower-decks-complete OR startrekcontinues_202006 OR stnewvoyages OR Popcornarchive-starTrekGenerations1994 OR Popcornarchive-starTrekInsurrection1998)"]);
     console.log(`${ch.name}: ${pools[ch.q].length} reviewed full programs`);
     continue;
   }
