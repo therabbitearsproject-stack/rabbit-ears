@@ -72,6 +72,12 @@ const CommercialTiming = (() => {
     "The Animated Series": [1973, 15, 1]
   };
   function subspaceYear(program) {
+    // The Archive collection date is not the broadcast date of either special.
+    const file = program.file || "";
+    if (file === "Star Trek 25th Anniversary Special (1991).mp4") return 1991;
+    if (file === "Star Trek Greatest Moments (1999).mp4") return 1999;
+    if (file === "Star Trek 30 Years and Beyond.mp4") return 1996;
+    if (/^DS9\.s[1-7] - .*480i-dvd AC3-2ch subs\.mp4$/i.test(file)) return 2003;
     const [series, episode = ""] = (program.identityTitle || program.title || "").split(" · ");
     if (series === "Star Trek: Generations") return 1994;
     if (series === "Star Trek: Insurrection") return 1998;
