@@ -2,6 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {episodeRows,buildTrekPool} from "./trek-programming.mjs";
+import {keepProgram,strengthenPool} from "./program-quality.mjs";
 const lib=JSON.parse(readFileSync(new URL("./star-trek-library.json",import.meta.url)));
 const specials=lib.sources.filter(s=>s.kind==="special");
 const rows=specials.flatMap(s=>{
@@ -22,4 +23,16 @@ test("No private, low resolution or substituted specials, including fallback",as
     [r,[r[0],"unlisted.mp4",...r.slice(2)],["old","old.mp4",1600,"","","","star-trek-lower-decks-complete"]]);
   assert.deepEqual(saved.map(x=>x[0]),[r[0]]);
 });
-if(process.env.SUBSPACE_PREVIEW==="1") console.log(JSON.stringify(rows));
+test("All 32 reviewed specials survive final catalog filtering without admitting other shorts",()=>{
+  const ch={name:"Subspace 97"};
+  assert.deepEqual(strengthenPool(ch,rows),rows);
+  const shorts=rows.filter(r=>r[2]<1200);
+  assert.equal(shorts.length,13);
+  for(const r of shorts){
+    assert.equal(keepProgram({name:"Drive-In"},r),false);
+    for(const [i,v] of [[6,"other"],[1,"unlisted.mp4"],[2,60],[3,"Trailer"]]){
+      const changed=[...r]; changed[i]=v;
+      assert.equal(keepProgram(ch,changed),false);
+    }
+  }
+});

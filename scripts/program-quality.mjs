@@ -1,5 +1,15 @@
 import {createHash} from 'node:crypto';
 import policies from './channel-policies.json' with {type:'json'};
+import trek from './star-trek-library.json' with {type:'json'};
+
+// A complete DVD feature can be shorter than an episode. Match the exact
+// reviewed source, filename and duration before waiving only the time floor.
+const specials = new Map(trek.sources.filter(s=>s.kind==='special').map(s=>[s.id,s.programs]));
+function reviewedFeature(channel,row){
+  if(channel.name!=='Subspace 97')return false;
+  const files=specials.get(row[6]);
+  return !!files && Object.hasOwn(files,row[1]) && Math.abs(row[2]-files[row[1]].seconds)<=2;
+}
 
 const seconds=v=>String(v||0).split(':').reduce((a,p)=>a*60+Number(p),0);
 const promotional=/\b(trailer|trailers|teaser|teasers|preview|previews|sample|samples|partial|incomplete|excerpts?|fragments?|unboxing|walkthrough|retrospective|reaction video|fan edit|fan trailer|movie review|episode review)\b/i;
@@ -7,7 +17,8 @@ const unsafe=/\b(hentai|porn|porno|pornography|nsfw|xxx|ecchi|harem|uncensored|s
 export function policyFor(channel){return policies[channel.name]||{minSeconds:1,style:'ambient'};}
 export function keepProgram(channel,row){
   const p=policyFor(channel),title=String(row[3]||'');
-  if(!Number.isFinite(Number(row[2]))||row[2]<p.minSeconds||unsafe.test(title))return false;
+  if(!Number.isFinite(Number(row[2]))||unsafe.test(title))return false;
+  if(row[2]<p.minSeconds&&!reviewedFeature(channel,row))return false;
   if(!p.clips&&promotional.test(title))return false;
   if(p.exclude&&new RegExp(p.exclude,'i').test(title))return false;
   if(p.require&&!new RegExp(p.require,'i').test(title))return false;
