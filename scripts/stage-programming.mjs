@@ -17,7 +17,7 @@ export const fingerprint = ({html,catalog,commercialTiming,mediaCompatibility,pr
  breakLibraries:Object.fromEntries(Object.entries(catalog.breakLibraries||{}).map(([id,lib])=>[id,clockLibrary(lib)])),channelBumpers:Object.fromEntries(Object.entries(catalog.channelBumpers||{}).map(([id,rows])=>[id,rows.map(mediaClock)])),channelAds:Object.fromEntries(Object.entries(catalog.channelAds||{}).map(([id,rows])=>[id,rows.map(mediaClock)]))})).digest('hex');
 function channelSignature(snapshot,ch,site){
  const catalog=snapshot.catalog,rows=(catalog.pools[ch.q]||[]).filter(r=>!site.blocked(r[0],ch)&&!site.blocked(r[6]||r[0],ch));
- return createHash('sha256').update(JSON.stringify({plannerVersion:3,channel:{no:ch.no,q:ch.q,library:ch.library,breaks:ch.breaks},pool:poolClock(rows),
+ return createHash('sha256').update(JSON.stringify({plannerVersion:ch.no===97 && snapshot.html.includes('function subspacePlan(')?4:3,channel:{no:ch.no,q:ch.q,library:ch.library,breaks:ch.breaks},pool:poolClock(rows),
   breaks:ch.breaks?clockLibrary(ch.breaks.library?catalog.breakLibraries?.[ch.breaks.library]:catalog):null,
   bumpers:(catalog.channelBumpers?.[ch.no]||[]).map(mediaClock),ads:ch.breaks&&!ch.breaks.themedAds?[]:(catalog.channelAds?.[ch.no]||[]).map(mediaClock)})).digest('hex');
 }
@@ -76,6 +76,8 @@ export async function stageProgramming({previous,next,now=Date.now()/1000,leadSe
           cursor=Math.max(now,p.start);blockedSlot=true;progressed=true;break;
         }
         items.push(structuredClone(p));cursor=p.end;progressed=true;
+        // On migration discard the queued special marathon after the current show.
+        if(ch.no===97 && !previous.html.includes('function subspacePlan(')){repeatRepair=true;break;}
         if(cursor>=notBefore)break;
       }
       if(repeatRepair)break;
